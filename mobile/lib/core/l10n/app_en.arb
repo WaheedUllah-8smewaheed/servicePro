@@ -1,0 +1,260 @@
+{
+  "@@locale": "en",
+  "appName": "ServiceHub",
+  "@appName": {
+    "description": "App title"
+  },
+  "tagline": "Home Services Marketplace",
+
+  "commonContinue": "Continue",
+  "commonCancel": "Cancel",
+  "commonConfirm": "Confirm",
+  "commonSubmit": "Submit",
+  "commonRetry": "Retry",
+  "commonSave": "Save",
+  "commonBack": "Back",
+  "commonDone": "Done",
+  "commonClose": "Close",
+  "commonEdit": "Edit",
+  "commonDelete": "Delete",
+  "commonSearch": "Search",
+  "commonSelect": "Select",
+  "commonRequired": "Required",
+  "commonOptional": "Optional",
+
+  "roleCustomer": "Customer",
+  "roleWorker": "Service Worker",
+
+  "authLoginTitle": "Enter your mobile number",
+  "authLoginSubtitle": "We will send you a 6-digit verification code",
+  "authPhoneLabel": "Mobile Number",
+  "authPhoneHint": "03001234567",
+  "authPhoneInvalid": "Please enter a valid Pakistani mobile number (e.g. 03001234567)",
+  "authSendOtp": "Send Code",
+  "authVerifyTitle": "Verification Code",
+  "authVerifySubtitle": "Enter the 6-digit code sent to {phone}",
+  "@authVerifySubtitle": {
+    "placeholders": {
+      "phone": {"type": "String"}
+    }
+  },
+  "authOtpHint": "123456",
+  "authVerify": "Verify & Continue",
+  "authResendOtp": "Resend Code",
+  "authRegisterTitle": "Complete your profile",
+  "authRegisterSubtitle": "Tell us your name and how you want to use ServiceHub",
+  "authNameLabel": "Full Name",
+  "authNameHint": "e.g. Ali Ahmed",
+  "authNameRequired": "Please enter your name",
+  "authSelectRole": "I want to",
+  "authRoleCustomerDesc": "Find reliable plumbers, electricians & technicians for home repairs",
+  "authRoleWorkerDesc": "Provide services, bid on local jobs & earn income",
+
+  "navHome": "Home",
+  "navMyJobs": "My Jobs",
+  "navJobFeed": "Job Feed",
+  "navMyOffers": "My Offers",
+  "navWallet": "Wallet",
+  "navProfile": "Profile",
+
+  "statusPosted": "Posted",
+  "statusOffersReceived": "Offers Received",
+  "statusAccepted": "Accepted",
+  "statusInProgress": "In Progress",
+  "statusCompleted": "Completed",
+  "statusCancelled": "Cancelled",
+  "statusDisputed": "Disputed",
+
+  "homePostJobBannerTitle": "Need a repair done?",
+  "homePostJobBannerSubtitle": "Post your job in 2 minutes and receive bids from verified local professionals",
+  "homePostJobBtn": "Post a Job",
+  "homeCategories": "Popular Services",
+  "homeRecentJobs": "Your Recent Jobs",
+  "homeViewAll": "View all",
+
+  "jobCreateTitle": "Post a New Job",
+  "jobTitleLabel": "What do you need help with?",
+  "jobTitleHint": "e.g. Fix leaking kitchen water tap",
+  "jobCategoryLabel": "Service Category",
+  "jobCategorySelect": "Select Category",
+  "jobAreaLabel": "Area / Sector",
+  "jobAreaSelect": "Select Area",
+  "jobAddressLabel": "Detailed Address",
+  "jobAddressHint": "House number, street, sector/block",
+  "jobPreferredTimeLabel": "When do you need this done?",
+  "jobPreferredTimeHint": "e.g. Today around 4:00 PM or Tomorrow morning",
+  "jobBudgetMinLabel": "Min Budget (PKR)",
+  "jobBudgetMaxLabel": "Max Budget (PKR)",
+  "jobDescriptionLabel": "Problem Description",
+  "jobDescriptionHint": "Describe the issue and what tools or parts might be needed...",
+  "jobPhotosLabel": "Photos (Optional, up to 5)",
+  "jobPhotosHint": "Add clear photos to get more accurate price offers",
+  "jobPostBtn": "Submit Job Request",
+  "jobPostingSuccess": "Job posted successfully!",
+
+  "jobDetailTitle": "Job Details",
+  "jobCancelBtn": "Cancel Job",
+  "jobCancelConfirmTitle": "Cancel this job?",
+  "jobCancelConfirmMessage": "Are you sure you want to cancel this job? This cannot be undone.",
+  "jobStartBtn": "Start Job",
+  "jobCompleteBtn": "Confirm Job Completion",
+  "jobCompleteConfirmTitle": "Confirm Completion?",
+  "jobCompleteConfirmMessage": "Has the work been completed to your satisfaction?",
+  "jobRateWorkerBtn": "Rate & Review Worker",
+  "jobStartedSuccess": "Job started! Status is now In Progress.",
+  "jobCompletedSuccess": "Job marked as completed!",
+  "jobYourReviewLabel": "Your Review",
+  "jobContactWorker": "Contact Worker",
+  "jobContactCustomer": "Contact Customer",
+  "jobOffersCount": "{count} Offers Received",
+  "@jobOffersCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "jobNoOffersYet": "No offers received yet. Verified workers are being notified.",
+  "homeGreeting": "Hello, {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "myJobsTabActive": "Active",
+  "myJobsTabCompleted": "Completed",
+  "myJobsTabCancelled": "Cancelled",
+  "myJobsEmptyActive": "No active jobs",
+  "myJobsEmptyCompleted": "No completed jobs yet",
+  "myJobsEmptyCancelled": "No cancelled jobs",
+  "jobCityLabel": "City",
+  "jobCityAll": "All Cities",
+  "jobUploadingProgress": "Uploading... {percent}%",
+  "@jobUploadingProgress": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "jobCancelledSuccess": "Job cancelled successfully.",
+
+  "offerSendTitle": "Send Price Offer",
+  "offerPriceLabel": "Your Offer (PKR)",
+  "offerPriceHint": "e.g. 1500",
+  "offerEtaLabel": "When can you arrive?",
+  "offerEtaHint": "e.g. 30 mins, 1 hour",
+  "offerMessageLabel": "Message to Customer",
+  "offerMessageHint": "Briefly state your experience or tools you bring...",
+  "offerBidFeeNotice": "Submitting this offer costs {fee} bid credits from your wallet.",
+  "@offerBidFeeNotice": {
+    "placeholders": {
+      "fee": {"type": "String"}
+    }
+  },
+  "offerCurrentBalance": "Current Wallet Balance: {balance} credits",
+  "@offerCurrentBalance": {
+    "placeholders": {
+      "balance": {"type": "String"}
+    }
+  },
+  "offerSubmitBtn": "Submit Offer",
+  "offerAcceptBtn": "Accept Offer",
+  "offerWithdrawBtn": "Withdraw Offer",
+  "offerAcceptConfirmTitle": "Accept this Offer?",
+  "offerAcceptConfirmMessage": "You are accepting {workerName}'s offer of {price}. Other offers will be declined and direct contact details will be shared.",
+  "@offerAcceptConfirmMessage": {
+    "placeholders": {
+      "workerName": {"type": "String"},
+      "price": {"type": "String"}
+    }
+  },
+  "offerStatusPending": "Pending",
+  "offerStatusAccepted": "Accepted",
+  "offerStatusRejected": "Rejected",
+  "offerStatusWithdrawn": "Withdrawn",
+  "offerSubmittedSuccess": "Offer submitted successfully!",
+  "offerAcceptedSuccess": "Offer accepted! You can now contact the worker.",
+  "offerWithdrawnSuccess": "Offer withdrawn.",
+  "offerSortPrice": "Lowest Price",
+  "offerSortRating": "Highest Rating",
+  "offerEmptyMine": "You haven't submitted any offers yet.",
+  "offerDetailTitle": "Offer Details",
+  "offerProposedPriceLabel": "Offered Price",
+  "offerEstimatedArrivalLabel": "Estimated Arrival",
+  "offerSubmittedAtLabel": "Submitted",
+  "offerMessageDetailsLabel": "Worker Message",
+  "offerNoMessage": "No additional message provided.",
+  "offerViewWorkerProfile": "View Worker Profile",
+
+  "workerVerificationTitle": "Verification Required",
+  "workerVerificationPending": "Your profile verification documents are under review by our admin team.",
+  "workerVerificationRejected": "Verification was rejected: {reason}",
+  "@workerVerificationRejected": {
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
+  "workerVerificationPrompt": "Upload your CNIC and selfie to start bidding on jobs.",
+  "workerUploadDocsBtn": "Upload Verification Documents",
+  "workerCnicFront": "CNIC Front Photo",
+  "workerCnicBack": "CNIC Back Photo",
+  "workerSelfie": "Your Selfie Photo",
+  "workerCnicNumber": "CNIC Number (13 digits)",
+  "workerBio": "About you / Experience",
+  "workerYearsExp": "Years of experience",
+  "workerBadgeVerified": "Verified Worker",
+  "workerProfileTitle": "Worker Profile & Verification",
+  "workerProfilePhoto": "Profile Photo",
+  "workerCategoriesLabel": "Your Service Categories",
+  "workerAreasLabel": "Service Areas",
+  "workerAvailableToggle": "Available for new jobs",
+  "workerProfileSaved": "Profile & verification documents updated!",
+  "workerFeedLockedTitle": "Account Verification Required",
+  "workerFeedLockedSubtitle": "Upload your CNIC and selfie so our team can verify your account and unlock the job feed.",
+  "workerFeedEmpty": "No matching open jobs in your selected areas right now.",
+  "workerFilterAll": "All",
+  "workerTierNew": "New",
+  "workerTierVerified": "Verified",
+  "workerTierTopRated": "Top Rated",
+  "workerTierPro": "Pro",
+  "workerJobsCompletedLabel": "{count} Jobs Completed",
+  "@workerJobsCompletedLabel": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "workerExperienceYearsLabel": "{years} yrs experience",
+  "@workerExperienceYearsLabel": {
+    "placeholders": {
+      "years": {"type": "int"}
+    }
+  },
+
+  "walletTitle": "My Wallet",
+  "walletBalance": "Available Credits",
+  "walletTransactions": "Transaction History",
+  "walletNoTransactions": "No transactions yet.",
+  "walletTopUpHint": "Contact admin to top up your bid credits.",
+  "walletCreditsUnit": "{amount} credits",
+  "@walletCreditsUnit": {
+    "placeholders": {
+      "amount": {"type": "String"}
+    }
+  },
+
+  "reviewTitle": "Rate & Review",
+  "reviewRatingPrompt": "How was your experience?",
+  "reviewCommentLabel": "Write a comment (optional)",
+  "reviewCommentHint": "Was the worker punctual, skilled, and courteous?",
+  "reviewSubmitSuccess": "Thank you! Your review has been submitted.",
+
+  "profileLanguage": "Language",
+  "profileTheme": "Appearance",
+  "profileThemeSystem": "System Default",
+  "profileThemeLight": "Light Mode",
+  "profileThemeDark": "Dark Mode",
+  "profileLogout": "Log Out",
+  "profileLogoutConfirm": "Are you sure you want to log out?",
+
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorNetwork": "No internet connection. Please check your network.",
+  "errorInsufficientCredits": "Insufficient wallet credits. Please top up your wallet to bid on jobs.",
+  "emptyNoData": "No items to show."
+}
