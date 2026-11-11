@@ -1,6 +1,4 @@
-from decimal import Decimal
 from django.db import transaction
-from django.conf import settings
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions, status
 from rest_framework.views import APIView
@@ -13,8 +11,11 @@ from apps.jobs.models import Job, JobStatus
 from apps.jobs.serializers import JobSerializer, JobCreateSerializer
 from apps.jobs.services import transition_job_status
 from apps.accounts.permissions import IsCustomer, IsVerifiedWorker, IsJobOwner
-from apps.wallet.services import create_wallet_transaction
-from apps.wallet.models import TransactionType
+from apps.payments.services import (
+    ensure_job_can_start,
+    handle_job_cancellation_payment,
+    handle_job_completion_payment,
+)
 
 class JobCreateView(APIView):
     """Create a new job posting with optional images (up to 5)."""
@@ -121,14 +122,23 @@ class JobCancelView(APIView):
         job = get_object_or_404(Job, pk=pk)
         self.check_object_permissions(request, job)
 
-        # Validate transition using centralized state machine
-        transition_job_status(job, JobStatus.CANCELLED)
+        with transaction.atomic():
+            # Validate transition using centralized state machine
+            transition_job_status(job, JobStatus.CANCELLED)
+            cancelled_payment = handle_job_cancellation_payment(
+                job,
+                actor=f"customer:{request.user.id}",
+            )
 
-        return Response({
+        payload = {
             "success": True,
             "message": f"Job #{job.id} has been cancelled successfully.",
-            "status": job.status
-        }, status=status.HTTP_200_OK)
+            "status": job.status,
+        }
+        if cancelled_payment is not None:
+            payload["payment_status"] = cancelled_payment.status
+
+        return Response(payload, status=status.HTTP_200_OK)
 
 class JobStartView(APIView):
     """Accepted worker marks job as started / in progress."""
@@ -137,7 +147,7 @@ class JobStartView(APIView):
     @extend_schema(
         request=None,
         responses={200: OpenApiResponse(description="Job started successfully")},
-        description="Start work on an accepted job."
+        description="Start work on an accepted job (requires held digital payment or cash selected)."
     )
     def post(self, request, pk):
         job = get_object_or_404(Job.objects.select_related('accepted_offer__worker'), pk=pk)
@@ -145,26 +155,31 @@ class JobStartView(APIView):
         if not job.accepted_offer or job.accepted_offer.worker != request.user:
             raise PermissionDenied("Only the accepted worker can start this job.")
 
-        transition_job_status(job, JobStatus.IN_PROGRESS)
+        with transaction.atomic():
+            if job.status != JobStatus.ACCEPTED:
+                transition_job_status(job, JobStatus.IN_PROGRESS)
+            payment = ensure_job_can_start(job)
+            transition_job_status(job, JobStatus.IN_PROGRESS)
 
         return Response({
             "success": True,
             "message": f"Job #{job.id} is now in progress.",
-            "status": job.status
+            "status": job.status,
+            "payment_status": payment.status,
         }, status=status.HTTP_200_OK)
 
 class JobCompleteView(APIView):
     """
     Customer confirms completion of the job.
     Atomically transitions status to completed, increments worker's jobs_completed count,
-    and deducts platform fee from worker's wallet.
+    and settles payment (releases escrow payout + fee, or confirms customer cash payment).
     """
     permission_classes = [permissions.IsAuthenticated, IsCustomer, IsJobOwner]
 
     @extend_schema(
         request=None,
         responses={200: OpenApiResponse(description="Job marked as completed")},
-        description="Confirm job completion and trigger platform fee deduction."
+        description="Confirm job completion and settle escrow or cash payment."
     )
     def post(self, request, pk):
         job = get_object_or_404(
@@ -185,26 +200,17 @@ class JobCompleteView(APIView):
                 profile.jobs_completed += 1
                 profile.save(update_fields=['jobs_completed'])
 
-            # Platform fee calculation (default 3% of accepted offer price)
-            offer_price = job.accepted_offer.price
-            platform_fee_percent = getattr(settings, 'COMMISSION_PERCENT', Decimal('3'))
-            platform_fee_amount = (offer_price * Decimal(str(platform_fee_percent))) / Decimal('100')
-
-            wallet = getattr(worker_user, 'wallet', None)
-            if wallet and platform_fee_amount > Decimal('0'):
-                create_wallet_transaction(
-                    wallet=wallet,
-                    amount=-platform_fee_amount,
-                    transaction_type=TransactionType.COMMISSION,
-                    reference=f"JOB-{job.id}",
-                    note=f"{platform_fee_percent}% platform fee on completed Job #{job.id} (Offer: Rs. {offer_price})",
-                    allow_negative=True
-                )
+            payment, platform_fee_amount = handle_job_completion_payment(
+                job,
+                actor=f"customer:{request.user.id}",
+            )
 
         return Response({
             "success": True,
             "message": f"Job #{job.id} marked as completed successfully.",
             "status": job.status,
+            "payment_status": payment.status,
+            "worker_payout": str(payment.worker_payout),
             "platform_fee_deducted": str(platform_fee_amount),
             "commission_deducted": str(platform_fee_amount),
         }, status=status.HTTP_200_OK)

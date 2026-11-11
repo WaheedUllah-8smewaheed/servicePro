@@ -50,6 +50,15 @@ class ReviewsAndCompletionTests(TestCase):
         self.job.save()
 
     def test_job_start_and_complete_deducts_commission(self):
+        # Customer selects Cash on Completion before worker starts
+        self.client.force_authenticate(user=self.customer)
+        pay_res = self.client.post(
+            reverse('job-pay', kwargs={'job_id': self.job.id}),
+            {'method': 'cash'},
+            format='json',
+        )
+        self.assertEqual(pay_res.status_code, status.HTTP_201_CREATED)
+
         # Worker starts job
         self.client.force_authenticate(user=self.worker)
         start_res = self.client.post(reverse('job-start', kwargs={'pk': self.job.id}))
@@ -62,6 +71,13 @@ class ReviewsAndCompletionTests(TestCase):
         self.client.force_authenticate(user=self.customer)
         complete_res = self.client.post(reverse('job-complete', kwargs={'pk': self.job.id}))
         self.assertEqual(complete_res.status_code, status.HTTP_200_OK)
+
+        # Worker confirms cash receipt -> deducts 3% commission
+        self.client.force_authenticate(user=self.worker)
+        confirm_res = self.client.post(
+            reverse('job-cash-worker-confirm', kwargs={'job_id': self.job.id})
+        )
+        self.assertEqual(confirm_res.status_code, status.HTTP_200_OK)
 
         self.job.refresh_from_db()
         self.assertEqual(self.job.status, JobStatus.COMPLETED)

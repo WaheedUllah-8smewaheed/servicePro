@@ -28,6 +28,9 @@ api_v1_patterns = [
 
     # Wallet
     path('', include('apps.wallet.urls')),
+
+    # Payments
+    path('', include('apps.payments.urls')),
 ]
 
 urlpatterns = [

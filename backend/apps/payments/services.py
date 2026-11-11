@@ -42,6 +42,7 @@ ALLOWED_PAYMENT_TRANSITIONS: dict[str, set[str]] = {
     PaymentStatus.REFUNDED: set(),
     PaymentStatus.CASH_PENDING: {
         PaymentStatus.CASH_COLLECTED,
+        PaymentStatus.FAILED,
     },
     PaymentStatus.CASH_COLLECTED: set(),
 }
@@ -459,3 +460,219 @@ def ensure_default_platform_accounts() -> None:
                 'is_active': True,
             },
         )
+
+
+def _get_latest_active_payment_for_job(job) -> Payment | None:
+    return (
+        Payment.objects.select_for_update()
+        .filter(job=job, status__in=ACTIVE_PAYMENT_STATUSES)
+        .order_by('-created_at')
+        .first()
+    )
+
+
+@transaction.atomic
+def cancel_payment(payment: Payment, *, actor: str, reason: str = '') -> Payment:
+    """
+    Cancels a payment before work starts:
+    - HELD digital payments are refunded (-> REFUNDED).
+    - Pending digital or CASH_PENDING payments are marked FAILED.
+    """
+    from apps.jobs.models import JobStatus
+
+    locked = Payment.objects.select_for_update().select_related('job').get(pk=payment.pk)
+    if locked.job.status in {JobStatus.IN_PROGRESS, JobStatus.COMPLETED}:
+        raise ValidationError(
+            f"Cannot cancel payment once Job #{locked.job_id} is '{locked.job.status}'."
+        )
+
+    if locked.status in {
+        PaymentStatus.AWAITING_APPROVAL,
+        PaymentStatus.AWAITING_VERIFICATION,
+    }:
+        locked = sync_payment_status(locked)
+
+    cleaned_reason = reason.strip() or 'Cancelled by customer'
+    if locked.status == PaymentStatus.HELD:
+        return refund_payment(locked, actor=actor, reason=cleaned_reason)
+
+    if locked.status in {
+        PaymentStatus.INITIATED,
+        PaymentStatus.AWAITING_APPROVAL,
+        PaymentStatus.AWAITING_VERIFICATION,
+        PaymentStatus.CASH_PENDING,
+    }:
+        return transition_payment_status(
+            locked,
+            PaymentStatus.FAILED,
+            actor=actor,
+            failure_reason=cleaned_reason,
+            note=f"Payment cancelled: {cleaned_reason}.",
+            clear_ready_at=True,
+        )
+
+    raise ValidationError(
+        f"Cannot cancel payment {locked.reference_code} with status '{locked.status}'."
+    )
+
+
+@transaction.atomic
+def ensure_job_can_start(job) -> Payment:
+    """
+    Verifies that a job has either a HELD digital payment or Cash on Completion
+    selected before allowing the worker to start work.
+    """
+    payment = _get_latest_active_payment_for_job(job)
+    if payment is None:
+        raise ValidationError(
+            'Payment is required before starting this job. '
+            'The customer must complete digital payment or select Cash on Completion.'
+        )
+
+    if payment.status in {
+        PaymentStatus.AWAITING_APPROVAL,
+        PaymentStatus.AWAITING_VERIFICATION,
+    }:
+        payment = sync_payment_status(payment)
+
+    if payment.is_digital:
+        if payment.status != PaymentStatus.HELD:
+            raise ValidationError(
+                f"Cannot start job while payment {payment.reference_code} is '{payment.status}'. "
+                "Digital payment must be held in escrow before starting."
+            )
+    elif payment.method == PaymentMethod.CASH:
+        if payment.status not in {PaymentStatus.CASH_PENDING, PaymentStatus.CASH_COLLECTED}:
+            raise ValidationError(
+                f"Cannot start job with cash payment in status '{payment.status}'."
+            )
+
+    return payment
+
+
+@transaction.atomic
+def handle_job_completion_payment(job, *, actor: str) -> tuple[Payment, Decimal]:
+    """
+    Settles payment when the customer marks a job completed:
+    - HELD digital payment -> RELEASED (+PAYOUT and -COMMISSION wallet transactions).
+    - CASH payment -> marks customer cash confirmation and deducts COMMISSION once both confirm.
+    Returns (payment, platform_fee_deducted_now).
+    """
+    payment = _get_latest_active_payment_for_job(job)
+    if payment is None:
+        raise ValidationError(
+            'Cannot complete job without a held digital payment or Cash on Completion selection.'
+        )
+
+    if payment.status in {
+        PaymentStatus.AWAITING_APPROVAL,
+        PaymentStatus.AWAITING_VERIFICATION,
+    }:
+        payment = sync_payment_status(payment)
+
+    if payment.status == PaymentStatus.HELD:
+        released = release_escrow_payment(payment, actor=actor)
+        return released, released.platform_fee
+
+    if payment.status == PaymentStatus.RELEASED:
+        return payment, payment.platform_fee
+
+    if payment.method == PaymentMethod.CASH and payment.status in {
+        PaymentStatus.CASH_PENDING,
+        PaymentStatus.CASH_COLLECTED,
+    }:
+        was_collected = payment.status == PaymentStatus.CASH_COLLECTED
+        settled = settle_cash_payment(payment, by_customer=True, actor=actor)
+        deducted_now = (
+            settled.platform_fee
+            if (not was_collected and settled.status == PaymentStatus.CASH_COLLECTED)
+            else Decimal('0.00')
+        )
+        return settled, deducted_now
+
+    raise ValidationError(
+        f"Cannot complete job while payment {payment.reference_code} is '{payment.status}'."
+    )
+
+
+@transaction.atomic
+def handle_job_cancellation_payment(job, *, actor: str) -> Payment | None:
+    """Refunds HELD payments or cancels pending payments when a job is cancelled."""
+    payment = _get_latest_active_payment_for_job(job)
+    if payment is None:
+        return None
+
+    if payment.status in {
+        PaymentStatus.AWAITING_APPROVAL,
+        PaymentStatus.AWAITING_VERIFICATION,
+    }:
+        payment = sync_payment_status(payment)
+
+    if payment.status == PaymentStatus.HELD:
+        return refund_payment(
+            payment,
+            actor=actor,
+            reason=f"Job #{job.id} cancelled by customer",
+        )
+
+    if payment.status in {
+        PaymentStatus.INITIATED,
+        PaymentStatus.AWAITING_APPROVAL,
+        PaymentStatus.AWAITING_VERIFICATION,
+        PaymentStatus.CASH_PENDING,
+    }:
+        return transition_payment_status(
+            payment,
+            PaymentStatus.FAILED,
+            actor=actor,
+            failure_reason=f"Job #{job.id} cancelled by customer",
+            note=f"Payment cancelled because Job #{job.id} was cancelled.",
+            clear_ready_at=True,
+        )
+
+    return payment
+
+
+@transaction.atomic
+def dev_approve_payment(payment: Payment, *, actor: str) -> Payment:
+    """Dev-only helper to force a pending payment into HELD status."""
+    locked = Payment.objects.select_for_update().get(pk=payment.pk)
+    if locked.status not in {
+        PaymentStatus.INITIATED,
+        PaymentStatus.AWAITING_APPROVAL,
+        PaymentStatus.AWAITING_VERIFICATION,
+    }:
+        raise ValidationError(
+            f"Cannot dev-approve payment {locked.reference_code} in status '{locked.status}'."
+        )
+    return transition_payment_status(
+        locked,
+        PaymentStatus.HELD,
+        actor=actor,
+        note='Manually approved via dev simulation endpoint.',
+        provider_txn_id=locked.provider_txn_id or f"DEV-OK-{locked.reference_code}",
+        clear_ready_at=True,
+    )
+
+
+@transaction.atomic
+def dev_fail_payment(payment: Payment, *, actor: str, reason: str = '') -> Payment:
+    """Dev-only helper to force a pending payment into FAILED status."""
+    locked = Payment.objects.select_for_update().get(pk=payment.pk)
+    if locked.status not in {
+        PaymentStatus.INITIATED,
+        PaymentStatus.AWAITING_APPROVAL,
+        PaymentStatus.AWAITING_VERIFICATION,
+    }:
+        raise ValidationError(
+            f"Cannot dev-fail payment {locked.reference_code} in status '{locked.status}'."
+        )
+    cleaned_reason = reason.strip() or 'Simulated failure via dev endpoint'
+    return transition_payment_status(
+        locked,
+        PaymentStatus.FAILED,
+        actor=actor,
+        failure_reason=cleaned_reason,
+        note=f"Manually failed via dev simulation endpoint: {cleaned_reason}.",
+        clear_ready_at=True,
+    )
