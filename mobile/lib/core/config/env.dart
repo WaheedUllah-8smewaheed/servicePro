@@ -1,3 +1,4 @@
+
 import 'package:flutter/foundation.dart';
 
 abstract final class Env {
@@ -8,16 +9,7 @@ abstract final class Env {
       return _definedBaseUrl;
     }
 
-    if (kIsWeb) {
-      return 'http://localhost:8000';
-    }
-
-    // Android emulator loops back to host machine at 10.0.2.2
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8000';
-    }
-
-    return 'http://localhost:8000';
+    return 'http://192.168.25.59:8090/api/v1';
   }
 
   static const int connectTimeoutMs = 15000;
