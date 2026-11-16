@@ -1,13 +1,13 @@
-
 abstract final class Env {
-  static const String _definedBaseUrl = String.fromEnvironment('API_BASE_URL');
+  static const String _definedBaseUrl =
+      String.fromEnvironment('API_BASE_URL');
 
   static String get apiBaseUrl {
     if (_definedBaseUrl.isNotEmpty) {
       return _definedBaseUrl;
     }
 
-    return 'http://192.168.25.59:8090/api/v1';
+    return 'http://192.168.25.59:8090';
   }
 
   static const int connectTimeoutMs = 15000;
