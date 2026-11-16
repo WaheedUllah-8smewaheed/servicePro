@@ -1,6 +1,4 @@
 
-import 'package:flutter/foundation.dart';
-
 abstract final class Env {
   static const String _definedBaseUrl = String.fromEnvironment('API_BASE_URL');
 
