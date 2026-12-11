@@ -81,7 +81,7 @@ class JobsTests(TestCase):
         res = self.client.post(url, data, format='multipart')
         self.assertEqual(res.status_code, status.HTTP_400_BAD_REQUEST)
 
-    def test_worker_feed_returns_matching_open_jobs(self):
+    def test_verified_worker_feed_returns_all_active_jobs(self):
         # Create 2 jobs
         matching_job = Job.objects.create(
             customer=self.customer,
@@ -92,7 +92,7 @@ class JobsTests(TestCase):
             address_text='F-7'
         )
         other_cat = Category.objects.create(name="Painter", slug="painter")
-        Job.objects.create(
+        different_category_job = Job.objects.create(
             customer=self.customer,
             category=other_cat,
             area=self.area,
@@ -104,10 +104,14 @@ class JobsTests(TestCase):
         self.client.force_authenticate(user=self.worker_user)
         res = self.client.get(reverse('job-feed'))
         self.assertEqual(res.status_code, status.HTTP_200_OK)
-        # Should only receive the matching job
+        # Verified workers can browse all active jobs, including those outside
+        # their selected categories and areas.
         results = res.data['results']
-        self.assertEqual(len(results), 1)
-        self.assertEqual(results[0]['id'], matching_job.id)
+        self.assertEqual(len(results), 2)
+        self.assertEqual({job['id'] for job in results}, {
+            matching_job.id,
+            different_category_job.id,
+        })
 
     def test_unverified_worker_cannot_access_job_feed(self):
         self.worker_profile.verification_status = VerificationStatus.PENDING

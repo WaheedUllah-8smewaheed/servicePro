@@ -50,33 +50,21 @@ class CustomerJobsView(generics.ListAPIView):
 class WorkerJobFeedView(generics.ListAPIView):
     """
     Feed for verified workers.
-    Returns open jobs (posted, offers_received) matching worker's categories and areas,
-    newest first, paginated.
+    Returns every active job (posted, offers_received), newest first and
+    paginated. Categories and areas remain available as client-side filters.
     """
     permission_classes = [permissions.IsAuthenticated, IsVerifiedWorker]
     serializer_class = JobSerializer
 
     def get_queryset(self):
-        worker = self.request.user
-        profile = getattr(worker, 'worker_profile', None)
-
-        if not profile:
-            return Job.objects.none()
-
-        categories = profile.categories.all()
-        areas = profile.areas.all()
-
-        queryset = Job.objects.filter(
-            status__in=[JobStatus.POSTED, JobStatus.OFFERS_RECEIVED]
-        ).select_related('customer', 'category', 'area', 'accepted_offer').prefetch_related('images', 'offers')
-
-        # Filter by worker's configured categories and areas if configured
-        if categories.exists():
-            queryset = queryset.filter(category__in=categories)
-        if areas.exists():
-            queryset = queryset.filter(area__in=areas)
-
-        return queryset.distinct().order_by('-created_at')
+        return (
+            Job.objects.filter(
+                status__in=[JobStatus.POSTED, JobStatus.OFFERS_RECEIVED]
+            )
+            .select_related('customer', 'category', 'area', 'accepted_offer')
+            .prefetch_related('images', 'offers')
+            .order_by('-created_at')
+        )
 
 class JobDetailView(APIView):
     """Retrieve detailed information about a specific job."""
