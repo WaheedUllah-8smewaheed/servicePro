@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'ServiceHub';
+  String get appName => 'Service Pro';
 
   @override
   String get tagline => 'Home Services Marketplace';
@@ -63,7 +63,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleCustomer => 'Customer';
 
   @override
-  String get roleWorker => 'Service Worker';
+  String get roleWorker => 'Worker';
 
   @override
   String get authLoginTitle => 'Enter your mobile number';
@@ -107,7 +107,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authRegisterSubtitle =>
-      'Tell us your name and how you want to use ServiceHub';
+      'Tell us your name and how you want to use Service Pro';
 
   @override
   String get authNameLabel => 'Full Name';

@@ -59,6 +59,22 @@ class WorkersCatalogTests(TestCase):
         self.worker_profile.refresh_from_db()
         self.assertEqual(self.worker_profile.experience_years, 9)
 
+    def test_identity_document_change_requires_fresh_verification(self):
+        self.client.force_authenticate(user=self.worker_user)
+
+        patch_res = self.client.patch(
+            reverse('worker-profile-me'),
+            {'cnic_number': '37405-7654321-9'},
+            format='json'
+        )
+
+        self.assertEqual(patch_res.status_code, status.HTTP_200_OK)
+        self.worker_profile.refresh_from_db()
+        self.assertEqual(
+            self.worker_profile.verification_status,
+            VerificationStatus.PENDING,
+        )
+
     def test_worker_public_profile_excludes_cnic(self):
         url = reverse('worker-public-detail', kwargs={'pk': self.worker_user.id})
         res = self.client.get(url)

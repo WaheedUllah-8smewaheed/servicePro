@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from apps.jobs.models import Job, JobImage, JobStatus
 from apps.workers.serializers import CategorySerializer, AreaSerializer
+from apps.workers.models import VerificationStatus
 from apps.core.validators import validate_image_file
 
 class JobImageSerializer(serializers.ModelSerializer):
@@ -98,7 +99,9 @@ class JobSerializer(serializers.ModelSerializer):
         }
 
     def get_offers_count(self, obj):
-        return obj.offers.count()
+        return obj.offers.filter(
+            worker__worker_profile__verification_status=VerificationStatus.VERIFIED,
+        ).count()
 
     def get_customer_phone(self, obj):
         request = self.context.get('request')

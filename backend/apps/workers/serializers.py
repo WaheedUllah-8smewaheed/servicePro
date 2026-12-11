@@ -103,13 +103,18 @@ class WorkerProfileOwnerSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         categories = validated_data.pop('categories', None)
         areas = validated_data.pop('areas', None)
+        verification_documents_changed = any(
+            field in validated_data
+            for field in ('cnic_number', 'cnic_front', 'cnic_back', 'selfie')
+        )
 
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
 
-        # Worker edits profile, uploads CNIC/selfie -> status remains / resets to pending
-        if instance.verification_status != VerificationStatus.VERIFIED:
+        # Any identity-document change requires a fresh admin review.
+        if verification_documents_changed:
             instance.verification_status = VerificationStatus.PENDING
+            instance.rejection_reason = ''
 
         instance.save()
 

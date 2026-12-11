@@ -55,18 +55,22 @@ class AdaptiveNavigationShell extends StatelessWidget {
     if (width < AppBreakpoints.mobile) {
       return Scaffold(
         body: child,
-        bottomNavigationBar: BottomNavigationBar(
-          currentIndex: currentIndex,
-          onTap: onTap,
-          items: destinations
-              .map(
-                (d) => BottomNavigationBarItem(
-                  icon: Icon(d.icon, size: AppIconSizes.lg),
-                  activeIcon: Icon(d.activeIcon, size: AppIconSizes.lg),
-                  label: d.label,
-                ),
-              )
-              .toList(),
+        bottomNavigationBar: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: BottomNavigationBar(
+            currentIndex: currentIndex,
+            onTap: onTap,
+            items: destinations
+                .map(
+                  (d) => BottomNavigationBarItem(
+                    icon: Icon(d.icon, size: AppIconSizes.lg),
+                    activeIcon: Icon(d.activeIcon, size: AppIconSizes.lg),
+                    label: d.label,
+                  ),
+                )
+                .toList(),
+          ),
         ),
       );
     }

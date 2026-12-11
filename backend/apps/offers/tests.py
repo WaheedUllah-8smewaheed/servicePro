@@ -7,6 +7,7 @@ from rest_framework.test import APIClient
 from apps.accounts.models import User, RoleChoices
 from apps.workers.models import Category, Area, WorkerProfile, VerificationStatus
 from apps.jobs.models import Job, JobStatus
+from apps.jobs.serializers import JobSerializer
 from apps.offers.models import Offer, OfferStatus
 from apps.wallet.models import Wallet, TransactionType
 from apps.wallet.services import create_wallet_transaction
@@ -63,6 +64,44 @@ class OffersTests(TestCase):
 
         self.job.refresh_from_db()
         self.assertEqual(self.job.status, JobStatus.OFFERS_RECEIVED)
+
+    def test_customer_only_sees_offers_from_verified_workers(self):
+        unverified_worker = User.objects.create_user(
+            phone="03005555555",
+            name="Unverified Worker",
+            role=RoleChoices.WORKER,
+        )
+        WorkerProfile.objects.create(
+            user=unverified_worker,
+            verification_status=VerificationStatus.PENDING,
+        )
+        verified_offer = Offer.objects.create(
+            job=self.job,
+            worker=self.worker1,
+            price=Decimal('1500.00'),
+            eta_text='45 minutes',
+        )
+        Offer.objects.create(
+            job=self.job,
+            worker=unverified_worker,
+            price=Decimal('1200.00'),
+            eta_text='30 minutes',
+        )
+
+        self.client.force_authenticate(user=self.customer)
+        response = self.client.get(
+            reverse('job-offers', kwargs={'job_id': self.job.id}),
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data['count'], 1)
+        self.assertEqual(response.data['offers'][0]['id'], verified_offer.id)
+        self.assertEqual(
+            JobSerializer(self.job, context={'request': response.wsgi_request}).data[
+                'offers_count'
+            ],
+            1,
+        )
 
     @override_settings(ENFORCE_BID_CREDITS=True)
     def test_place_offer_deducts_bid_fee(self):

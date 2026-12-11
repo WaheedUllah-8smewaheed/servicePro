@@ -15,6 +15,7 @@ from apps.offers.serializers import (
     OfferMineSerializer,
 )
 from apps.jobs.models import Job, JobStatus
+from apps.workers.models import VerificationStatus
 from apps.jobs.services import transition_job_status
 from apps.accounts.permissions import IsVerifiedWorker, IsCustomer, IsJobOwner, IsOfferOwner, IsWorker
 from apps.wallet.services import create_wallet_transaction
@@ -41,7 +42,13 @@ class JobOffersListCreateView(APIView):
         is_owner = (job.customer == user)
         is_staff = user.is_staff or getattr(user, 'is_admin', False)
 
-        offers = Offer.objects.filter(job=job).select_related(
+        # A customer should only see bids from workers whose identity has been
+        # verified.  This also hides any legacy offer if a worker is later
+        # unverified by an administrator.
+        offers = Offer.objects.filter(
+            job=job,
+            worker__worker_profile__verification_status=VerificationStatus.VERIFIED,
+        ).select_related(
             'worker', 'worker__worker_profile', 'job', 'job__customer'
         ).order_by('price')
 

@@ -111,6 +111,34 @@ class OfferCard extends StatelessWidget {
                       runSpacing: AppSpacing.xxs,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xs,
+                            vertical: AppSpacing.xxs,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.colorScheme.primaryContainer,
+                            borderRadius: AppRadius.roundedFull,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.verified_rounded,
+                                size: AppIconSizes.xs,
+                                color: context.colorScheme.primary,
+                              ),
+                              const SizedBox(width: AppSpacing.xxs),
+                              Text(
+                                context.l10n.workerBadgeVerified,
+                                style: AppTextStyles.labelSmall.copyWith(
+                                  color: context.colorScheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                         RatingStars(
                           rating: offer.workerRatingAvg,
                           ratingCount: offer.workerRatingCount,

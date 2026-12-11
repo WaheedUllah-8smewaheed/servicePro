@@ -9,7 +9,7 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
-  String get appName => 'سروس ہب';
+  String get appName => 'سروس پرو';
 
   @override
   String get tagline => 'گھریلو خدمات کی مارکیٹ پلیس';
@@ -106,7 +106,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get authRegisterSubtitle =>
-      'اپنا نام درج کریں اور بتائیں کہ آپ سروس ہب کو کس طرح استعمال کرنا چاہتے ہیں';
+      'اپنا نام درج کریں اور بتائیں کہ آپ سروس پرو کو کس طرح استعمال کرنا چاہتے ہیں';
 
   @override
   String get authNameLabel => 'پورا نام';

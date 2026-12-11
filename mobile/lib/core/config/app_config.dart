@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppConfig {
-  static const String appName = 'ServiceHub';
+  static const String appName = 'Service Pro';
   static const String appVersion = '1.0.0';
 
   static const List<Locale> supportedLocales = [

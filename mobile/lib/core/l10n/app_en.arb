@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appName": "ServiceHub",
+  "appName": "Service Pro",
   "@appName": {
     "description": "App title"
   },
@@ -23,7 +23,7 @@
   "commonOptional": "Optional",
 
   "roleCustomer": "Customer",
-  "roleWorker": "Service Worker",
+  "roleWorker": "Worker",
 
   "authLoginTitle": "Enter your mobile number",
   "authLoginSubtitle": "We will send you a 6-digit verification code",
@@ -42,7 +42,7 @@
   "authVerify": "Verify & Continue",
   "authResendOtp": "Resend Code",
   "authRegisterTitle": "Complete your profile",
-  "authRegisterSubtitle": "Tell us your name and how you want to use ServiceHub",
+  "authRegisterSubtitle": "Tell us your name and how you want to use Service Pro",
   "authNameLabel": "Full Name",
   "authNameHint": "e.g. Ali Ahmed",
   "authNameRequired": "Please enter your name",

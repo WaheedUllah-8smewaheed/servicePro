@@ -9,6 +9,10 @@ from drf_spectacular.views import (
 )
 from apps.accounts.views import CurrentUserView
 
+admin.site.site_header = 'Service Pro Administration'
+admin.site.site_title = 'Service Pro Admin'
+admin.site.index_title = 'Service Pro administration'
+
 api_v1_patterns = [
     # Auth endpoints
     path('', include('apps.accounts.urls')),

@@ -1,4 +1,4 @@
-"""WSGI config for ServiceHub backend."""
+"""WSGI config for Service Pro backend."""
 import os
 from django.core.wsgi import get_wsgi_application
 

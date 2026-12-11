@@ -1,4 +1,4 @@
-"""ASGI config for ServiceHub backend."""
+"""ASGI config for Service Pro backend."""
 import os
 from django.core.asgi import get_asgi_application
 
