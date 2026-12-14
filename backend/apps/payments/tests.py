@@ -314,7 +314,7 @@ class PaymentsModuleTests(TestCase):
             worker_payout=Decimal('1940.00'),
             method=PaymentMethod.EASYPAISA,
             status=PaymentStatus.AWAITING_APPROVAL,
-            reference_code='SH-LIVE01',
+            reference_code='SP-LIVE01',
         )
         self.client.force_authenticate(user=self.customer)
         r1 = self.client.post(reverse('payment-dev-approve', kwargs={'pk': payment.id}))
@@ -652,7 +652,7 @@ class PaymentsModuleTests(TestCase):
             worker_payout=Decimal('1940.00'),
             method=PaymentMethod.BANK_TRANSFER,
             status=PaymentStatus.AWAITING_VERIFICATION,
-            reference_code='SH-ADM001',
+            reference_code='SP-ADM001',
             proof_image=create_test_image('adm_proof.jpg'),
             submitted_txn_id='ADM-TXN-1',
         )
@@ -682,7 +682,7 @@ class PaymentsModuleTests(TestCase):
             worker_payout=Decimal('1940.00'),
             method=PaymentMethod.RAAST,
             status=PaymentStatus.AWAITING_VERIFICATION,
-            reference_code='SH-ADM002',
+            reference_code='SP-ADM002',
         )
         reject_payments(admin_obj, req, Payment.objects.filter(pk=p2.pk))
         p2.refresh_from_db()
@@ -699,7 +699,7 @@ class PaymentsModuleTests(TestCase):
             worker_payout=Decimal('1940.00'),
             method=PaymentMethod.EASYPAISA,
             status=PaymentStatus.HELD,
-            reference_code='SH-ADM003',
+            reference_code='SP-ADM003',
         )
         refund_selected_payments(admin_obj, req, Payment.objects.filter(pk=p3.pk))
         p3.refresh_from_db()

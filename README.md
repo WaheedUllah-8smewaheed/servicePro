@@ -1,6 +1,6 @@
-# ServiceHub - Home-Services Marketplace Backend (MVP)
+# Service Pro - Home-Services Marketplace Backend (MVP)
 
-Backend REST API for **ServiceHub**, a home-services marketplace tailored for Pakistan (e.g. Islamabad & Rawalpindi). Customers post jobs (e.g., *"fix water tap"* or *"AC gas refilling"*), verified service workers (plumbers, electricians, AC technicians) send price bids, and customers accept an offer (inDrive-style bidding model).
+Backend REST API for **Service Pro**, a home-services marketplace tailored for Pakistan (e.g. Islamabad & Rawalpindi). Customers post jobs (e.g., *"fix water tap"* or *"AC gas refilling"*), verified service workers (plumbers, electricians, AC technicians) send price bids, and customers accept an offer (inDrive-style bidding model).
 
 Built with **Python 3.11+**, **Django 5**, **Django REST Framework**, and **PostgreSQL**.
 
@@ -10,8 +10,8 @@ Built with **Python 3.11+**, **Django 5**, **Django REST Framework**, and **Post
 
 - **Phone-based OTP Authentication**: Zero password hassle for everyday customers and workers. Built-in `DEV_OTP` mode for local testing.
 - **Role-based Access Control**: Distinct capabilities for `customer`, `worker`, and `admin` with dedicated DRF permission classes.
-- **Worker Verification & Tiering**: Profile verification via CNIC front/back and selfie; automated tier upgrades (`new` → `verified` → `top_rated` → `pro`).
-- **Privacy by Design**: Customer and worker phone numbers remain masked until an offer is accepted. CNIC images are strictly restricted to admins and owners.
+- **Worker Verification & Tiering**: A valid 13-digit CNIC is saved in canonical `#####-#######-#` format and verifies the worker profile; business photos are shown on public profiles.
+- **Privacy by Design**: Customer and worker phone numbers remain masked until an offer is accepted. CNIC details are private; only business photos appear on public worker profiles.
 - **Real-time Marketplace Bidding**: Workers place price bids with ETA and messages (maximum 5 offers per job).
 - **Atomic Wallet & Ledger**: Atomic credit deductions (`select_for_update`) for bid fees (10 credits) and completion commission (10%). Direct balance manipulation is blocked.
 - **Strict State Machine**: Centralized job status transitions (`posted` → `offers_received` → `accepted` → `in_progress` → `completed` / `cancelled`).
@@ -212,7 +212,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/jobs/ \
 ---
 
 ### Step 5: Worker Views Job Feed
-Verified workers see open jobs matching their operational categories and areas:
+Verified workers see all active jobs:
 ```bash
 curl -X GET http://127.0.0.1:8000/api/v1/jobs/feed/ \
   -H "Authorization: Bearer $WORKER_TOKEN"

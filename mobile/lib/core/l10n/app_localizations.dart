@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// App title
   ///
   /// In en, this message translates to:
-  /// **'ServiceHub'**
+  /// **'Service Pro'**
   String get appName;
 
   /// No description provided for @tagline.
@@ -209,7 +209,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleWorker.
   ///
   /// In en, this message translates to:
-  /// **'Service Worker'**
+  /// **'Worker'**
   String get roleWorker;
 
   /// No description provided for @authLoginTitle.
@@ -287,7 +287,7 @@ abstract class AppLocalizations {
   /// No description provided for @authRegisterSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Tell us your name and how you want to use ServiceHub'**
+  /// **'Tell us your name and how you want to use Service Pro'**
   String get authRegisterSubtitle;
 
   /// No description provided for @authNameLabel.

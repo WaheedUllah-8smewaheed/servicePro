@@ -1,6 +1,6 @@
-# ServiceHub Mobile & Web Client (Flutter)
+# Service Pro Mobile & Web Client (Flutter)
 
-Cross-platform **Android** and **Flutter Web** client for **ServiceHub**, a home-services marketplace for Pakistan (inDrive-style bidding). Consumes the Django REST backend under `/api/v1/`.
+Cross-platform **Android** and **Flutter Web** client for **Service Pro**, a home-services marketplace for Pakistan (inDrive-style bidding). Consumes the Django REST backend under `/api/v1/`.
 
 ---
 

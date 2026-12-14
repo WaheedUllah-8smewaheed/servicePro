@@ -4,7 +4,7 @@ from rest_framework import status
 
 def custom_exception_handler(exc, context):
     """
-    Returns consistent JSON error responses across the entire ServiceHub API.
+    Returns consistent JSON error responses across the entire Service Pro API.
     Format:
     {
         "success": False,

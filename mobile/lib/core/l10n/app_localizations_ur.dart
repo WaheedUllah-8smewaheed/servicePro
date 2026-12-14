@@ -106,7 +106,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get authRegisterSubtitle =>
-      'اپنا نام درج کریں اور بتائیں کہ آپ سروس پرو کو کس طرح استعمال کرنا چاہتے ہیں';
+      'اپنا نام درج کریں اور بتائیں کہ آپ سروس ہب کو کس طرح استعمال کرنا چاہتے ہیں';
 
   @override
   String get authNameLabel => 'پورا نام';

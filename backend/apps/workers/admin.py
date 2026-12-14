@@ -55,9 +55,7 @@ class WorkerProfileAdmin(admin.ModelAdmin):
         'rating_avg',
         'rating_count',
         'jobs_completed',
-        'cnic_front_preview',
-        'cnic_back_preview',
-        'selfie_preview',
+        'business_photo_preview',
         'profile_photo_preview',
     )
 
@@ -69,23 +67,11 @@ class WorkerProfileAdmin(admin.ModelAdmin):
         return obj.user.phone
     worker_phone.short_description = "Phone"
 
-    def cnic_front_preview(self, obj):
-        if obj.cnic_front:
-            return format_html('<a href="{}" target="_blank"><img src="{}" style="max-height: 150px; border-radius: 4px;" /></a>', obj.cnic_front.url, obj.cnic_front.url)
+    def business_photo_preview(self, obj):
+        if obj.business_photo:
+            return format_html('<a href="{}" target="_blank"><img src="{}" style="max-height: 150px; border-radius: 4px;" /></a>', obj.business_photo.url, obj.business_photo.url)
         return "No image"
-    cnic_front_preview.short_description = "CNIC Front Preview"
-
-    def cnic_back_preview(self, obj):
-        if obj.cnic_back:
-            return format_html('<a href="{}" target="_blank"><img src="{}" style="max-height: 150px; border-radius: 4px;" /></a>', obj.cnic_back.url, obj.cnic_back.url)
-        return "No image"
-    cnic_back_preview.short_description = "CNIC Back Preview"
-
-    def selfie_preview(self, obj):
-        if obj.selfie:
-            return format_html('<a href="{}" target="_blank"><img src="{}" style="max-height: 150px; border-radius: 4px;" /></a>', obj.selfie.url, obj.selfie.url)
-        return "No image"
-    selfie_preview.short_description = "Selfie Preview"
+    business_photo_preview.short_description = "Business Photo Preview"
 
     def profile_photo_preview(self, obj):
         if obj.profile_photo:

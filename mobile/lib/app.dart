@@ -7,8 +7,8 @@ import 'package:mobile/core/router/app_router.dart';
 import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/home/presentation/pages/theme_demo_page.dart';
 
-class ServiceHubApp extends ConsumerWidget {
-  const ServiceHubApp({super.key});
+class ServiceProApp extends ConsumerWidget {
+  const ServiceProApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

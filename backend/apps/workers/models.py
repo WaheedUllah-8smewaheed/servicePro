@@ -61,8 +61,14 @@ class WorkerProfile(models.Model):
         null=True,
         validators=[validate_image_file]
     )
+    business_photo = models.ImageField(
+        upload_to='workers/business/',
+        blank=True,
+        null=True,
+        validators=[validate_image_file]
+    )
 
-    # Sensitive verification fields
+    # Sensitive identity data is excluded from public profile responses.
     cnic_number = models.CharField(max_length=20, blank=True)
     cnic_front = models.ImageField(
         upload_to='workers/cnic/',

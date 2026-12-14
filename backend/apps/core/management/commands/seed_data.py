@@ -13,7 +13,7 @@ class Command(BaseCommand):
     help = "Seeds initial categories, operational areas, superuser, test customers, and test workers."
 
     def handle(self, *args, **options):
-        self.stdout.write(self.style.NOTICE("Starting database seeding for ServiceHub..."))
+        self.stdout.write(self.style.NOTICE("Starting database seeding for Service Pro..."))
 
         with transaction.atomic():
             # 1. Categories

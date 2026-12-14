@@ -47,7 +47,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 
-    expect(find.text('ServiceHub'), findsWidgets);
+    expect(find.text('Service Pro'), findsWidgets);
     expect(find.text('Brand & Semantic Colors'), findsOneWidget);
     expect(find.text('Signature Gradients & Glows'), findsOneWidget);
     expect(find.text('Service Category Palette'), findsOneWidget);

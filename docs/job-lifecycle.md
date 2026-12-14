@@ -1,6 +1,6 @@
-# ServiceHub Job Lifecycle Documentation
+# Service Pro Job Lifecycle Documentation
 
-This document describes the state machine, statuses, transitions, business permissions, and financial credit rules for jobs on **ServiceHub** (a home-services marketplace in Pakistan with inDrive-style bidding).
+This document describes the state machine, statuses, transitions, business permissions, and financial credit rules for jobs on **Service Pro** (a home-services marketplace in Pakistan with inDrive-style bidding).
 
 ---
 

@@ -144,10 +144,10 @@ class Payment(models.Model):
         alphabet = string.ascii_uppercase + string.digits
         for _ in range(10):
             suffix = ''.join(secrets.choice(alphabet) for _ in range(6))
-            code = f"SH-{suffix}"
+            code = f"SP-{suffix}"
             if not cls.objects.filter(reference_code=code).exists():
                 return code
-        return f"SH-{uuid.uuid4().hex[:6].upper()}"
+        return f"SP-{uuid.uuid4().hex[:6].upper()}"
 
     @staticmethod
     def mask_account(raw_account: str) -> str:
