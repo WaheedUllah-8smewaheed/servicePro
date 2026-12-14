@@ -1,7 +1,9 @@
 from io import BytesIO
 from tempfile import TemporaryDirectory
+from unittest.mock import Mock
 
 from PIL import Image
+from django.test import RequestFactory
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.test import override_settings
@@ -10,6 +12,17 @@ from rest_framework import status
 from rest_framework.test import APIClient
 from apps.accounts.models import User, RoleChoices
 from apps.workers.models import Category, Area, WorkerProfile, VerificationStatus, WorkerTier
+from apps.workers.admin import verify_selected_workers
+
+
+def create_test_image(name):
+    image_buffer = BytesIO()
+    Image.new('RGB', (32, 32), color='blue').save(image_buffer, 'jpeg')
+    return SimpleUploadedFile(
+        name,
+        image_buffer.getvalue(),
+        content_type='image/jpeg',
+    )
 
 class WorkersCatalogTests(TestCase):
     def setUp(self):
@@ -65,27 +78,60 @@ class WorkersCatalogTests(TestCase):
         self.worker_profile.refresh_from_db()
         self.assertEqual(self.worker_profile.experience_years, 9)
 
-    def test_valid_cnic_save_verifies_profile_and_unlocks_job_feed(self):
+    def test_profile_submission_waits_for_admin_verification(self):
+        self.worker_profile.cnic_number = ''
+        self.worker_profile.verification_status = VerificationStatus.PENDING
+        self.worker_profile.tier = WorkerTier.NEW
+        self.worker_profile.save()
         self.client.force_authenticate(user=self.worker_user)
 
-        patch_res = self.client.patch(
-            reverse('worker-profile-me'),
-            {'cnic_number': '3740576543219'},
-            format='json'
-        )
+        with TemporaryDirectory() as media_root, override_settings(
+            MEDIA_ROOT=media_root,
+        ):
+            response = self.client.patch(
+                reverse('worker-profile-me'),
+                {
+                    'cnic_number': '3740512345671',
+                    'cnic_front': create_test_image('front.jpg'),
+                    'cnic_back': create_test_image('back.jpg'),
+                    'business_photo': create_test_image('business.jpg'),
+                },
+                format='multipart',
+            )
 
-        self.assertEqual(patch_res.status_code, status.HTTP_200_OK)
-        self.worker_profile.refresh_from_db()
-        self.assertEqual(
-            self.worker_profile.verification_status,
-            VerificationStatus.VERIFIED,
-        )
-        self.assertEqual(self.worker_profile.tier, WorkerTier.VERIFIED)
-        self.assertEqual(self.worker_profile.cnic_number, '37405-7654321-9')
-        self.assertEqual(
-            self.client.get(reverse('job-feed')).status_code,
-            status.HTTP_200_OK,
-        )
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            self.worker_profile.refresh_from_db()
+            self.assertEqual(
+                self.worker_profile.verification_status,
+                VerificationStatus.PENDING,
+            )
+            self.assertEqual(self.worker_profile.tier, WorkerTier.NEW)
+            self.assertEqual(
+                self.worker_profile.cnic_number,
+                '37405-1234567-1',
+            )
+            self.assertEqual(
+                self.client.get(reverse('job-feed')).status_code,
+                status.HTTP_403_FORBIDDEN,
+            )
+
+            admin_site = Mock()
+            verify_selected_workers(
+                admin_site,
+                RequestFactory().post('/admin/'),
+                WorkerProfile.objects.filter(pk=self.worker_profile.pk),
+            )
+
+            self.worker_profile.refresh_from_db()
+            self.assertEqual(
+                self.worker_profile.verification_status,
+                VerificationStatus.VERIFIED,
+            )
+            self.assertEqual(self.worker_profile.tier, WorkerTier.VERIFIED)
+            self.assertEqual(
+                self.client.get(reverse('job-feed')).status_code,
+                status.HTTP_200_OK,
+            )
 
     def test_invalid_cnic_is_rejected_without_changing_verification(self):
         self.client.force_authenticate(user=self.worker_user)
@@ -118,11 +164,26 @@ class WorkersCatalogTests(TestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn('cnic_number', response.data['error']['details'])
 
+    def test_profile_submission_requires_cnic_sides_and_business_photo(self):
+        self.worker_profile.cnic_number = ''
+        self.worker_profile.verification_status = VerificationStatus.PENDING
+        self.worker_profile.save()
+        self.client.force_authenticate(user=self.worker_user)
+
+        response = self.client.patch(
+            reverse('worker-profile-me'),
+            {'cnic_number': '37405-1234567-1'},
+            format='json',
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        details = response.data['error']['details']
+        self.assertIn('cnic_front', details)
+        self.assertIn('cnic_back', details)
+        self.assertIn('business_photo', details)
+
     def test_business_photo_upload_is_returned_on_owner_and_public_profiles(self):
         self.client.force_authenticate(user=self.worker_user)
-        image_buffer = BytesIO()
-        Image.new('RGB', (32, 32), color='blue').save(image_buffer, 'jpeg')
-        image_buffer.seek(0)
 
         with TemporaryDirectory() as media_root, override_settings(
             MEDIA_ROOT=media_root,
@@ -131,16 +192,16 @@ class WorkersCatalogTests(TestCase):
                 reverse('worker-profile-me'),
                 {
                     'cnic_number': '37405-1234567-1',
-                    'business_photo': SimpleUploadedFile(
-                        'business.jpg',
-                        image_buffer.read(),
-                        content_type='image/jpeg',
-                    ),
+                    'cnic_front': create_test_image('front.jpg'),
+                    'cnic_back': create_test_image('back.jpg'),
+                    'business_photo': create_test_image('business.jpg'),
                 },
                 format='multipart',
             )
 
             self.assertEqual(response.status_code, status.HTTP_200_OK)
+            self.assertTrue(response.data['profile']['cnic_front'])
+            self.assertTrue(response.data['profile']['cnic_back'])
             self.assertTrue(response.data['profile']['business_photo'])
 
             public_response = self.client.get(

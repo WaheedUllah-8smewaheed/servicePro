@@ -139,6 +139,14 @@ The API will be available at:
 - **Django Admin Panel**: [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/)
 - **OpenAPI Schema**: [http://127.0.0.1:8000/api/schema/](http://127.0.0.1:8000/api/schema/)
 
+### Reviewing Worker Verification
+
+Sign in to Django Admin at `/admin/`, open **Workers → Worker profiles**, and filter
+by **Pending**. Open a profile to inspect the CNIC front/back and business photo.
+Select one or more complete profiles and choose **Verify selected worker profiles**
+or **Reject selected worker profiles** from the actions menu. Profiles missing any
+required image are skipped by the verify action.
+
 ---
 
 ## Running the Automated Test Suite

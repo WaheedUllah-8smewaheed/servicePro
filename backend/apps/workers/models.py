@@ -1,3 +1,5 @@
+import re
+
 from django.db import models
 from django.conf import settings
 from apps.core.validators import validate_image_file
@@ -118,3 +120,12 @@ class WorkerProfile(models.Model):
     @property
     def is_verified(self):
         return self.verification_status == VerificationStatus.VERIFIED
+
+    @property
+    def has_verification_documents(self):
+        return (
+            re.fullmatch(r'\d{5}-\d{7}-\d', self.cnic_number) is not None
+            and bool(self.cnic_front)
+            and bool(self.cnic_back)
+            and bool(self.business_photo)
+        )

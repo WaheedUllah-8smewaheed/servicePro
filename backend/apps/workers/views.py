@@ -57,7 +57,7 @@ class WorkerProfileMeView(APIView):
     @extend_schema(
         request=WorkerProfileOwnerSerializer,
         responses={200: WorkerProfileOwnerSerializer},
-        description="Update current worker's profile and business photo."
+        description="Update the worker profile and submit CNIC/business photos for verification."
     )
     def patch(self, request):
         profile, _ = WorkerProfile.objects.get_or_create(user=request.user)

@@ -18,14 +18,21 @@ class AreaAdmin(admin.ModelAdmin):
 @admin.action(description="Verify selected worker profiles")
 def verify_selected_workers(modeladmin, request, queryset):
     updated = 0
+    skipped = 0
     for profile in queryset:
+        if not profile.has_verification_documents:
+            skipped += 1
+            continue
         profile.verification_status = VerificationStatus.VERIFIED
         if profile.tier == WorkerTier.NEW:
             profile.tier = WorkerTier.VERIFIED
         profile.rejection_reason = ""
         profile.save()
         updated += 1
-    modeladmin.message_user(request, f"{updated} worker profiles verified successfully.")
+    message = f"{updated} worker profiles verified successfully."
+    if skipped:
+        message += f" {skipped} skipped: required verification images are missing."
+    modeladmin.message_user(request, message)
 
 @admin.action(description="Reject selected worker profiles")
 def reject_selected_workers(modeladmin, request, queryset):
@@ -55,8 +62,33 @@ class WorkerProfileAdmin(admin.ModelAdmin):
         'rating_avg',
         'rating_count',
         'jobs_completed',
+        'cnic_front_preview',
+        'cnic_back_preview',
         'business_photo_preview',
         'profile_photo_preview',
+    )
+    fields = (
+        'user',
+        'verification_status',
+        'rejection_reason',
+        'tier',
+        'cnic_number',
+        'cnic_front',
+        'cnic_front_preview',
+        'cnic_back',
+        'cnic_back_preview',
+        'business_photo',
+        'business_photo_preview',
+        'profile_photo',
+        'profile_photo_preview',
+        'bio',
+        'experience_years',
+        'categories',
+        'areas',
+        'is_available',
+        'rating_avg',
+        'rating_count',
+        'jobs_completed',
     )
 
     def worker_name(self, obj):
@@ -72,6 +104,28 @@ class WorkerProfileAdmin(admin.ModelAdmin):
             return format_html('<a href="{}" target="_blank"><img src="{}" style="max-height: 150px; border-radius: 4px;" /></a>', obj.business_photo.url, obj.business_photo.url)
         return "No image"
     business_photo_preview.short_description = "Business Photo Preview"
+
+    def cnic_front_preview(self, obj):
+        if obj.cnic_front:
+            return format_html(
+                '<a href="{}" target="_blank"><img src="{}" '
+                'style="max-height: 150px; border-radius: 4px;" /></a>',
+                obj.cnic_front.url,
+                obj.cnic_front.url,
+            )
+        return "No image"
+    cnic_front_preview.short_description = "CNIC Front Preview"
+
+    def cnic_back_preview(self, obj):
+        if obj.cnic_back:
+            return format_html(
+                '<a href="{}" target="_blank"><img src="{}" '
+                'style="max-height: 150px; border-radius: 4px;" /></a>',
+                obj.cnic_back.url,
+                obj.cnic_back.url,
+            )
+        return "No image"
+    cnic_back_preview.short_description = "CNIC Back Preview"
 
     def profile_photo_preview(self, obj):
         if obj.profile_photo:
