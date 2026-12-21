@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "yF/uaZoEEg+waX7en2NbNtw+0h/MIIwMYBo162xyyPc=",
+  "Source": "ServiceHubApi",
+  "BasePath": "_content/ServiceHubApi",
+  "Mode": "Default",
+  "ManifestType": "Publish",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

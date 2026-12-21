@@ -5,6 +5,8 @@ namespace ServiceHubApi.Models.Entities;
 
 public partial class WorkersWorkerprofile
 {
+    public string? BusinessPhoto { get; set; }
+    
     public long Id { get; set; }
 
     public string Bio { get; set; } = null!;

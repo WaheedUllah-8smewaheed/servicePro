@@ -539,8 +539,14 @@ public partial class ServiceHubDbContext : DbContext
                 .HasColumnName("slug");
         });
 
+  
+
         modelBuilder.Entity<WorkersWorkerprofile>(entity =>
         {
+
+                  entity.Property(e => e.BusinessPhoto)
+         .HasMaxLength(100)
+         .HasColumnName("business_photo");
             entity.HasKey(e => e.Id).HasName("workers_workerprofile_pkey");
 
             entity.ToTable("workers_workerprofile");
