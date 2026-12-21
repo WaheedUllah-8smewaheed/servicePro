@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "nPLVI+krAJI3Rat1PPa4R7FGuipbe3ltIIc8AuoQVx8=",
+  "Source": "ServiceHubApi",
+  "BasePath": "_content/ServiceHubApi",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}
