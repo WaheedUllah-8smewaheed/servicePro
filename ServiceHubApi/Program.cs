@@ -8,10 +8,12 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Microsoft.OpenApi.Writers;
 using ServiceHubApi.Auth;
+using ServiceHubApi.Controllers;
 using ServiceHubApi.Data;
 using ServiceHubApi.Middleware;
 using ServiceHubApi.Models.Entities;
 using ServiceHubApi.Services;
+using ServiceHubApi.Swagger;
 using Swashbuckle.AspNetCore.Swagger;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -135,6 +137,13 @@ builder.Services.AddScoped<Microsoft.AspNetCore.Identity.IPasswordHasher<Account
 builder.Services.AddSingleton<MediaStorageService>();
 builder.Services.AddSwaggerGen(options =>
 {
+    options.ResolveConflictingActions(apiDescriptions =>
+        apiDescriptions.FirstOrDefault(description =>
+            description.ActionDescriptor.DisplayName?.Contains(
+                nameof(WorkersController.UpdateMyProfileJson),
+                StringComparison.Ordinal) == true)
+        ?? apiDescriptions.First());
+    options.OperationFilter<WorkerProfileUpdateOperationFilter>();
     options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "Kasib API",

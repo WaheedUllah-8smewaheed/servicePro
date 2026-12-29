@@ -125,3 +125,20 @@ D:\New Flutter Application\ServicePro\servicehub\ServiceHubApi\bin\Debug\net8.0\
 D:\New Flutter Application\ServicePro\servicehub\ServiceHubApi\bin\Debug\net8.0\runtimes\win-x64\native\libSkiaSharp.pdb
 D:\New Flutter Application\ServicePro\servicehub\ServiceHubApi\bin\Debug\net8.0\runtimes\win-x86\native\libSkiaSharp.dll
 D:\New Flutter Application\ServicePro\servicehub\ServiceHubApi\bin\Debug\net8.0\runtimes\win-x86\native\libSkiaSharp.pdb
+D:\New Flutter Application\ServicePro\servicehub\ServiceHubApi\bin\Debug\net8.0\publish\web.config
+D:\New Flutter Application\ServicePro\servicehub\ServiceHubApi\bin\Debug\net8.0\publish\appsettings.Development.json
+D:\New Flutter Application\ServicePro\servicehub\ServiceHubApi\bin\Debug\net8.0\publish\appsettings.json
+D:\New Flutter Application\ServicePro\servicehub\ServiceHubApi\bin\Debug\net8.0\publish\ServiceHubApi.deps.json
+D:\New Flutter Application\ServicePro\servicehub\ServiceHubApi\bin\Debug\net8.0\publish\ServiceHubApi.runtimeconfig.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\publish\web.config
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\appsettings.Development.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\appsettings.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\publish\appsettings.Development.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\publish\appsettings.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\publish\ServiceHubApi.deps.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\publish\ServiceHubApi.runtimeconfig.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\ServiceHubApi.exe
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\ServiceHubApi.deps.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\ServiceHubApi.runtimeconfig.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\ServiceHubApi.dll
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\ServiceHubApi.pdb
