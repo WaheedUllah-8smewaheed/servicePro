@@ -79,22 +79,23 @@ The API base URL is resolved automatically per platform in [`lib/core/config/env
 
 | Target | Default Base URL |
 | :--- | :--- |
-| **Android Emulator** | `http://10.0.2.2:8000` |
-| **Flutter Web (Chrome)** | `http://localhost:8000` |
+| **Android Emulator** | `http://10.0.2.2:8090` |
+| **Flutter Web (Chrome)** | `http://localhost:8090` |
 | **Custom / Physical Device** | Override via `--dart-define` |
 
 To override explicitly (for example, pointing a physical Android phone to your LAN IP):
 ```bash
-flutter run --dart-define=API_BASE_URL=http://192.168.1.50:8000
+flutter run --dart-define=API_BASE_URL=http://192.168.1.50:8090
 ```
 
 ---
 
 ## Running the App
 
-1. **Start the Django Backend** (from repository root — bind to `0.0.0.0:8000` so the Android emulator at `10.0.2.2:8000` and physical devices on your LAN can reach it):
+1. **Start the API** (from repository root — bind to `0.0.0.0:8090` so the Android emulator and physical devices on your LAN can reach it):
    ```powershell
-   .\venv\Scripts\python servicehub/backend/manage.py runserver 0.0.0.0:8000
+   $env:ASPNETCORE_ENVIRONMENT = "Development"
+   dotnet run --project .\servicehub\ServiceHubApi\ServiceHubApi.csproj --no-launch-profile -- --urls http://0.0.0.0:8090
    ```
 
 2. **Run on Flutter Web (Chrome)**:

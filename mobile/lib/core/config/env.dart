@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 abstract final class Env {
   static const String _definedBaseUrl =
       String.fromEnvironment('API_BASE_URL');
@@ -7,7 +9,14 @@ abstract final class Env {
       return _definedBaseUrl;
     }
 
-    return 'http://192.168.25.59:8090';
+    if (kIsWeb) {
+      return 'http://localhost:8090';
+    }
+
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.android => 'http://10.0.2.2:8090',
+      _ => 'http://localhost:8090',
+    };
   }
 
   static const int connectTimeoutMs = 15000;

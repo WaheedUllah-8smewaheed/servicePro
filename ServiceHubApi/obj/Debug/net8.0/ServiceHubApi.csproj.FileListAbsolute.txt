@@ -142,3 +142,15 @@ C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\ServiceHubApi.dep
 C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\ServiceHubApi.runtimeconfig.json
 C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\ServiceHubApi.dll
 C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-build-check\ServiceHubApi.pdb
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\publish\web.config
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\appsettings.Development.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\appsettings.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\publish\appsettings.Development.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\publish\appsettings.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\publish\ServiceHubApi.deps.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\publish\ServiceHubApi.runtimeconfig.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\ServiceHubApi.exe
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\ServiceHubApi.deps.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\ServiceHubApi.runtimeconfig.json
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\ServiceHubApi.dll
+C:\Users\Awais Baloch\AppData\Local\Temp\kasib-api-verify\ServiceHubApi.pdb

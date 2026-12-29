@@ -157,7 +157,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authRegisterSubtitle =>
-      'Tell us your name and how you want to use Service Pro';
+      'Tell us your name and how you want to use Kasib';
 
   @override
   String get authNameLabel => 'Full Name';

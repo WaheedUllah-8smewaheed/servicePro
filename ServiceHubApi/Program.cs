@@ -133,6 +133,7 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<CurrentUserContext>();
+builder.Services.AddScoped<WorkerProfileService>();
 builder.Services.AddScoped<Microsoft.AspNetCore.Identity.IPasswordHasher<AccountsUser>, DjangoPasswordHasher>();
 builder.Services.AddSingleton<MediaStorageService>();
 builder.Services.AddSwaggerGen(options =>

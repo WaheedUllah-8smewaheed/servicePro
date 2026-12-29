@@ -110,52 +110,100 @@ abstract class AppLocalizations {
   /// **'Home Services Marketplace'**
   String get tagline;
 
-  /// The email sign-in screen heading.
+  /// No description provided for @authEmailSignInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Kasib'**
   String get authEmailSignInTitle;
 
-  /// Supporting text on the email sign-in screen.
+  /// No description provided for @authLoginWithEmailSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your email and password'**
   String get authLoginWithEmailSubtitle;
 
-  /// Email input label.
+  /// No description provided for @authEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
   String get authEmailLabel;
 
-  /// Password input label.
+  /// No description provided for @authPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
   String get authPasswordLabel;
 
-  /// Confirm password input label.
+  /// No description provided for @authConfirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
   String get authConfirmPasswordLabel;
 
-  /// Invalid email validation message.
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
   String get authEmailInvalid;
 
-  /// Missing email validation message.
+  /// No description provided for @authEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address is required'**
   String get authEmailRequired;
 
-  /// Missing password validation message.
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is required'**
   String get authPasswordRequired;
 
-  /// Minimum password length validation message.
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
   String get authPasswordTooShort;
 
-  /// Password confirmation validation message.
+  /// No description provided for @authConfirmPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
   String get authConfirmPasswordMismatch;
 
-  /// Email sign-in button.
+  /// No description provided for @authSignInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
   String get authSignInButton;
 
-  /// Email sign-up button.
+  /// No description provided for @authSignUpButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
   String get authSignUpButton;
 
-  /// Link to account creation.
+  /// No description provided for @authNoAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'New to Kasib? Create an account'**
   String get authNoAccountPrompt;
 
-  /// Link to sign in from account creation.
+  /// No description provided for @authAlreadyAccountPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
   String get authAlreadyAccountPrompt;
 
-  /// Sign-up screen title.
+  /// No description provided for @authCreateAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your Kasib account'**
   String get authCreateAccountTitle;
 
-  /// Sign-up screen description.
+  /// No description provided for @authCreateAccountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with your email and a secure password'**
   String get authCreateAccountSubtitle;
 
   /// No description provided for @commonContinue.
@@ -335,7 +383,7 @@ abstract class AppLocalizations {
   /// No description provided for @authRegisterSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Tell us your name and how you want to use Service Pro'**
+  /// **'Tell us your name and how you want to use Kasib'**
   String get authRegisterSubtitle;
 
   /// No description provided for @authNameLabel.
