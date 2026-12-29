@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile/core/router/guards.dart';
 import 'package:mobile/core/router/route_names.dart';
 import 'package:mobile/features/auth/presentation/pages/complete_profile_page.dart';
+import 'package:mobile/features/auth/presentation/pages/email_login_page.dart';
+import 'package:mobile/features/auth/presentation/pages/email_sign_up_page.dart';
 import 'package:mobile/features/auth/presentation/pages/otp_verify_page.dart';
 import 'package:mobile/features/auth/presentation/pages/phone_entry_page.dart';
 import 'package:mobile/features/auth/presentation/pages/splash_page.dart';
@@ -58,6 +60,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: RouteNames.demo,
         name: 'demo',
         builder: (context, state) => const ThemeDemoPage(),
+      ),
+      GoRoute(
+        path: RouteNames.authLogin,
+        name: 'authLogin',
+        builder: (context, state) => const EmailLoginPage(),
+      ),
+      GoRoute(
+        path: RouteNames.authSignUp,
+        name: 'authSignUp',
+        builder: (context, state) => const EmailSignUpPage(),
       ),
       GoRoute(
         path: RouteNames.authPhone,

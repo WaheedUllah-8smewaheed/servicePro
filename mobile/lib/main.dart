@@ -14,7 +14,7 @@ Future<void> main() async {
       overrides: [
         sharedPreferencesProvider.overrideWithValue(sharedPreferences),
       ],
-      child: const ServiceProApp(),
+      child: const KasibApp(),
     ),
   );
 }

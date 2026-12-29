@@ -9,10 +9,60 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
-  String get appName => 'سروس پرو';
+  String get appName => 'کاسب';
 
   @override
   String get tagline => 'گھریلو خدمات کی مارکیٹ پلیس';
+
+  @override
+  String get authEmailSignInTitle => 'کاسب میں خوش آمدید';
+
+  @override
+  String get authLoginWithEmailSubtitle =>
+      'اپنے ای میل اور پاس ورڈ سے سائن اِن کریں';
+
+  @override
+  String get authEmailLabel => 'ای میل ایڈریس';
+
+  @override
+  String get authPasswordLabel => 'پاس ورڈ';
+
+  @override
+  String get authConfirmPasswordLabel => 'پاس ورڈ کی تصدیق کریں';
+
+  @override
+  String get authEmailInvalid => 'درست ای میل ایڈریس درج کریں';
+
+  @override
+  String get authEmailRequired => 'ای میل ایڈریس درکار ہے';
+
+  @override
+  String get authPasswordRequired => 'پاس ورڈ درکار ہے';
+
+  @override
+  String get authPasswordTooShort => 'پاس ورڈ کم از کم 8 حروف کا ہونا چاہیے';
+
+  @override
+  String get authConfirmPasswordMismatch => 'پاس ورڈ ایک جیسے نہیں ہیں';
+
+  @override
+  String get authSignInButton => 'سائن اِن';
+
+  @override
+  String get authSignUpButton => 'اکاؤنٹ بنائیں';
+
+  @override
+  String get authNoAccountPrompt => 'کاسب پر نئے ہیں؟ اکاؤنٹ بنائیں';
+
+  @override
+  String get authAlreadyAccountPrompt => 'پہلے سے اکاؤنٹ ہے؟ سائن اِن کریں';
+
+  @override
+  String get authCreateAccountTitle => 'اپنا کاسب اکاؤنٹ بنائیں';
+
+  @override
+  String get authCreateAccountSubtitle =>
+      'اپنے ای میل اور محفوظ پاس ورڈ سے رجسٹر کریں';
 
   @override
   String get commonContinue => 'آگے بڑھیں';

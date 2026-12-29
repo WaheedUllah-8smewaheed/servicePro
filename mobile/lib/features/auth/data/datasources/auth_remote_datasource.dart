@@ -4,6 +4,18 @@ import 'package:mobile/features/auth/data/models/auth_response_dto.dart';
 import 'package:mobile/features/auth/data/models/user_dto.dart';
 
 abstract interface class AuthRemoteDataSource {
+  Future<AuthResponseDto> signUpWithEmail({
+    required String name,
+    required String email,
+    required String password,
+    required String role,
+  });
+
+  Future<AuthResponseDto> loginWithEmail({
+    required String email,
+    required String password,
+  });
+
   Future<String?> requestOtp(String phone);
 
   Future<AuthResponseDto> verifyOtp({
@@ -23,6 +35,40 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   const AuthRemoteDataSourceImpl(this._dio);
 
   final Dio _dio;
+
+  @override
+  Future<AuthResponseDto> signUpWithEmail({
+    required String name,
+    required String email,
+    required String password,
+    required String role,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      ApiEndpoints.emailSignUp,
+      data: {
+        'name': name,
+        'email': email,
+        'password': password,
+        'role': role,
+      },
+    );
+    return AuthResponseDto.fromJson(response.data!);
+  }
+
+  @override
+  Future<AuthResponseDto> loginWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      ApiEndpoints.emailLogin,
+      data: {
+        'email': email,
+        'password': password,
+      },
+    );
+    return AuthResponseDto.fromJson(response.data!);
+  }
 
   @override
   Future<String?> requestOtp(String phone) async {

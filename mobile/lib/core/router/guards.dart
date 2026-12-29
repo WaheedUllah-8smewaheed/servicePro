@@ -91,7 +91,7 @@ class AuthGuard {
     }
 
     if (!authState.isAuthenticated) {
-      return isAuthRoute ? null : RouteNames.authPhone;
+      return isAuthRoute ? null : RouteNames.authLogin;
     }
 
     // Authenticated but profile setup incomplete

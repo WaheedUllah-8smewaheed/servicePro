@@ -16,10 +16,11 @@ void main() {
         RouteNames.splash);
     expect(AuthGuard.redirect(context, RouteNames.splash, initial), isNull);
 
-    // Unauthenticated -> forced to /auth/phone
+    // Unauthenticated -> forced to email sign in
     const unauth = AuthState(status: AuthStatus.unauthenticated);
     expect(AuthGuard.redirect(context, RouteNames.customerHome, unauth),
-        RouteNames.authPhone);
+        RouteNames.authLogin);
+    expect(AuthGuard.redirect(context, RouteNames.authLogin, unauth), isNull);
     expect(AuthGuard.redirect(context, RouteNames.authPhone, unauth), isNull);
 
     // Authenticated but needs onboarding -> forced to /auth/register

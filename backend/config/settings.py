@@ -1,4 +1,4 @@
-"""Django settings for the Service Pro backend."""
+"""Django settings for the Kasib backend."""
 from pathlib import Path
 from datetime import timedelta
 import environ
@@ -165,7 +165,7 @@ SIMPLE_JWT = {
 
 # drf-spectacular settings
 SPECTACULAR_SETTINGS = {
-    'TITLE': 'Service Pro API',
+    'TITLE': 'Kasib API',
     'DESCRIPTION': 'Home-services marketplace API for Pakistan (inDrive-style bidding)',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,

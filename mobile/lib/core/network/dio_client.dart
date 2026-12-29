@@ -48,9 +48,9 @@ final dioProvider = Provider<Dio>((ref) {
     dio.interceptors.add(
       LogInterceptor(
         requestHeader: true,
-        requestBody: true,
+        requestBody: false,
         responseHeader: false,
-        responseBody: true,
+        responseBody: false,
         error: true,
         logPrint: (obj) {
           // Prevent logging sensitive tokens

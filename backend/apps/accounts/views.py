@@ -1,5 +1,6 @@
 import random
 from django.conf import settings
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import status, views, permissions
 from rest_framework.response import Response
@@ -10,9 +11,92 @@ from apps.accounts.models import User, OTPCode, RoleChoices
 from apps.accounts.serializers import (
     RequestOTPSerializer,
     VerifyOTPSerializer,
+    EmailSignUpSerializer,
+    EmailLoginSerializer,
     UserSerializer,
     UserUpdateSerializer,
 )
+
+def _authentication_response(user, is_new_user=False):
+    refresh = RefreshToken.for_user(user)
+    return Response({
+        "success": True,
+        "access": str(refresh.access_token),
+        "refresh": str(refresh),
+        "user": UserSerializer(user).data,
+        "is_new_user": is_new_user,
+    }, status=status.HTTP_201_CREATED if is_new_user else status.HTTP_200_OK)
+
+def _ensure_worker_account(user):
+    if user.role == RoleChoices.WORKER:
+        from apps.workers.models import WorkerProfile
+        from apps.wallet.models import Wallet
+        WorkerProfile.objects.get_or_create(user=user)
+        Wallet.objects.get_or_create(worker=user)
+
+class EmailSignUpView(views.APIView):
+    permission_classes = [permissions.AllowAny]
+
+    @extend_schema(
+        request=EmailSignUpSerializer,
+        responses={201: OpenApiResponse(description="Account created with JWT tokens")},
+        description="Create an account with an email address and password.",
+    )
+    def post(self, request):
+        serializer = EmailSignUpSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        if User.objects.filter(email__iexact=data['email']).exists():
+            return Response({
+                "success": False,
+                "error": {
+                    "type": "ValidationError",
+                    "message": "An account with this email address already exists.",
+                },
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    email=data['email'],
+                    name=data['name'].strip(),
+                    role=data['role'],
+                    password=data['password'],
+                )
+        except IntegrityError:
+            return Response({
+                "success": False,
+                "error": {
+                    "type": "ValidationError",
+                    "message": "An account with this email address already exists.",
+                },
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        _ensure_worker_account(user)
+        return _authentication_response(user, is_new_user=True)
+
+class EmailLoginView(views.APIView):
+    permission_classes = [permissions.AllowAny]
+
+    @extend_schema(
+        request=EmailLoginSerializer,
+        responses={200: OpenApiResponse(description="User authenticated with JWT tokens")},
+        description="Authenticate with a registered email address and password.",
+    )
+    def post(self, request):
+        serializer = EmailLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        user = User.objects.filter(email__iexact=data['email']).first()
+        if user is None or not user.is_active or not user.check_password(data['password']):
+            return Response({
+                "success": False,
+                "error": {
+                    "type": "ValidationError",
+                    "message": "Email or password is incorrect.",
+                },
+            }, status=status.HTTP_400_BAD_REQUEST)
+        return _authentication_response(user)
 
 class RequestOTPView(views.APIView):
     permission_classes = [permissions.AllowAny]
@@ -117,12 +201,7 @@ class VerifyOTPView(views.APIView):
                 user.name = name
                 user.save(update_fields=['name'])
 
-        # Auto-create worker profile and wallet if user is a worker
-        if user.role == RoleChoices.WORKER:
-            from apps.workers.models import WorkerProfile
-            from apps.wallet.models import Wallet
-            WorkerProfile.objects.get_or_create(user=user)
-            Wallet.objects.get_or_create(worker=user)
+        _ensure_worker_account(user)
 
         # Generate JWT tokens
         refresh = RefreshToken.for_user(user)

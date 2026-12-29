@@ -22,7 +22,9 @@ class AuthInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     // Avoid attaching token to public auth endpoints
-    if (!options.path.contains('/auth/request-otp') &&
+    if (!options.path.contains('/auth/signup') &&
+        !options.path.contains('/auth/login') &&
+        !options.path.contains('/auth/request-otp') &&
         !options.path.contains('/auth/verify-otp') &&
         !options.path.contains('/auth/refresh')) {
       final token = await secureStorage.getAccessToken();
@@ -42,7 +44,9 @@ class AuthInterceptor extends Interceptor {
     final requestPath = err.requestOptions.path;
 
     // Do not try to refresh if the failed request itself was an auth endpoint or already retried
-    final isAuthEndpoint = requestPath.contains('/auth/request-otp') ||
+    final isAuthEndpoint = requestPath.contains('/auth/signup') ||
+        requestPath.contains('/auth/login') ||
+        requestPath.contains('/auth/request-otp') ||
         requestPath.contains('/auth/verify-otp') ||
         requestPath.contains('/auth/refresh');
     final alreadyRetried = err.requestOptions.extra['_retried'] == true;

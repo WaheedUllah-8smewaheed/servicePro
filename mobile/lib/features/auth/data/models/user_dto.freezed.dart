@@ -22,6 +22,7 @@ UserDto _$UserDtoFromJson(Map<String, dynamic> json) {
 mixin _$UserDto {
   int get id => throw _privateConstructorUsedError;
   String get phone => throw _privateConstructorUsedError;
+  String get email => throw _privateConstructorUsedError;
   String get name => throw _privateConstructorUsedError;
   String get role => throw _privateConstructorUsedError;
   @JsonKey(name: 'is_active')
@@ -46,6 +47,7 @@ abstract class $UserDtoCopyWith<$Res> {
   $Res call(
       {int id,
       String phone,
+      String email,
       String name,
       String role,
       @JsonKey(name: 'is_active') bool isActive,
@@ -69,6 +71,7 @@ class _$UserDtoCopyWithImpl<$Res, $Val extends UserDto>
   $Res call({
     Object? id = null,
     Object? phone = null,
+    Object? email = null,
     Object? name = null,
     Object? role = null,
     Object? isActive = null,
@@ -82,6 +85,10 @@ class _$UserDtoCopyWithImpl<$Res, $Val extends UserDto>
       phone: null == phone
           ? _value.phone
           : phone // ignore: cast_nullable_to_non_nullable
+              as String,
+      email: null == email
+          ? _value.email
+          : email // ignore: cast_nullable_to_non_nullable
               as String,
       name: null == name
           ? _value.name
@@ -113,6 +120,7 @@ abstract class _$$UserDtoImplCopyWith<$Res> implements $UserDtoCopyWith<$Res> {
   $Res call(
       {int id,
       String phone,
+      String email,
       String name,
       String role,
       @JsonKey(name: 'is_active') bool isActive,
@@ -134,6 +142,7 @@ class __$$UserDtoImplCopyWithImpl<$Res>
   $Res call({
     Object? id = null,
     Object? phone = null,
+    Object? email = null,
     Object? name = null,
     Object? role = null,
     Object? isActive = null,
@@ -147,6 +156,10 @@ class __$$UserDtoImplCopyWithImpl<$Res>
       phone: null == phone
           ? _value.phone
           : phone // ignore: cast_nullable_to_non_nullable
+              as String,
+      email: null == email
+          ? _value.email
+          : email // ignore: cast_nullable_to_non_nullable
               as String,
       name: null == name
           ? _value.name
@@ -173,7 +186,8 @@ class __$$UserDtoImplCopyWithImpl<$Res>
 class _$UserDtoImpl extends _UserDto {
   const _$UserDtoImpl(
       {required this.id,
-      required this.phone,
+      this.phone = '',
+      this.email = '',
       this.name = '',
       required this.role,
       @JsonKey(name: 'is_active') this.isActive = true,
@@ -186,7 +200,11 @@ class _$UserDtoImpl extends _UserDto {
   @override
   final int id;
   @override
+  @JsonKey()
   final String phone;
+  @override
+  @JsonKey()
+  final String email;
   @override
   @JsonKey()
   final String name;
@@ -201,7 +219,7 @@ class _$UserDtoImpl extends _UserDto {
 
   @override
   String toString() {
-    return 'UserDto(id: $id, phone: $phone, name: $name, role: $role, isActive: $isActive, createdAt: $createdAt)';
+    return 'UserDto(id: $id, phone: $phone, email: $email, name: $name, role: $role, isActive: $isActive, createdAt: $createdAt)';
   }
 
   @override
@@ -211,6 +229,7 @@ class _$UserDtoImpl extends _UserDto {
             other is _$UserDtoImpl &&
             (identical(other.id, id) || other.id == id) &&
             (identical(other.phone, phone) || other.phone == phone) &&
+            (identical(other.email, email) || other.email == email) &&
             (identical(other.name, name) || other.name == name) &&
             (identical(other.role, role) || other.role == role) &&
             (identical(other.isActive, isActive) ||
@@ -221,8 +240,8 @@ class _$UserDtoImpl extends _UserDto {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, phone, name, role, isActive, createdAt);
+  int get hashCode => Object.hash(
+      runtimeType, id, phone, email, name, role, isActive, createdAt);
 
   /// Create a copy of UserDto
   /// with the given fields replaced by the non-null parameter values.
@@ -243,7 +262,8 @@ class _$UserDtoImpl extends _UserDto {
 abstract class _UserDto extends UserDto {
   const factory _UserDto(
           {required final int id,
-          required final String phone,
+          final String phone,
+          final String email,
           final String name,
           required final String role,
           @JsonKey(name: 'is_active') final bool isActive,
@@ -257,6 +277,8 @@ abstract class _UserDto extends UserDto {
   int get id;
   @override
   String get phone;
+  @override
+  String get email;
   @override
   String get name;
   @override

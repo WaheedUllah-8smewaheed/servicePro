@@ -1,4 +1,4 @@
-"""WSGI config for Service Pro backend."""
+"""WSGI config for Kasib backend."""
 import os
 from django.core.wsgi import get_wsgi_application
 

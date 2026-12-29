@@ -1,6 +1,6 @@
-# Service Pro Mobile & Web Client (Flutter)
+# Kasib Mobile & Web Client (Flutter)
 
-Cross-platform **Android** and **Flutter Web** client for **Service Pro**, a home-services marketplace for Pakistan (inDrive-style bidding). Consumes the Django REST backend under `/api/v1/`.
+Cross-platform **Android** and **Flutter Web** client for **Kasib**, a home-services marketplace for Pakistan (inDrive-style bidding). Consumes the Django REST backend under `/api/v1/`.
 
 ---
 

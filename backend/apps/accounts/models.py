@@ -11,10 +11,13 @@ class RoleChoices(models.TextChoices):
 class UserManager(BaseUserManager):
     """Custom manager for phone-based User model."""
 
-    def create_user(self, phone, password=None, **extra_fields):
-        if not phone:
-            raise ValueError('The Phone number must be set')
-        phone = phone.strip()
+    def create_user(self, phone=None, password=None, **extra_fields):
+        email = extra_fields.get('email')
+        if not phone and not email:
+            raise ValueError('A phone number or email address must be set')
+        phone = phone.strip() if phone else None
+        if email:
+            extra_fields['email'] = self.normalize_email(email).lower()
         extra_fields.setdefault('is_active', True)
         user = self.model(phone=phone, **extra_fields)
         if password:
@@ -24,7 +27,7 @@ class UserManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
-    def create_superuser(self, phone, password=None, **extra_fields):
+    def create_superuser(self, phone=None, password=None, **extra_fields):
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
         extra_fields.setdefault('role', RoleChoices.ADMIN)
@@ -37,8 +40,9 @@ class UserManager(BaseUserManager):
         return self.create_user(phone, password=password, **extra_fields)
 
 class User(AbstractBaseUser, PermissionsMixin):
-    """Custom User model with phone number as primary identifier."""
-    phone = models.CharField(max_length=20, unique=True, db_index=True)
+    """User model supporting legacy phone and email/password authentication."""
+    phone = models.CharField(max_length=20, unique=True, db_index=True, null=True, blank=True)
+    email = models.EmailField(max_length=254, unique=True, null=True, blank=True)
     name = models.CharField(max_length=150, blank=True)
     role = models.CharField(
         max_length=20,

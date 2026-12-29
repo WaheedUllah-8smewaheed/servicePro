@@ -3,6 +3,8 @@ abstract final class RouteNames {
   static const String demo = '/demo';
 
   // Auth
+  static const String authLogin = '/auth/login';
+  static const String authSignUp = '/auth/signup';
   static const String authPhone = '/auth/phone';
   static const String authOtp = '/auth/otp';
   static const String authRegister = '/auth/register';
@@ -12,6 +14,7 @@ abstract final class RouteNames {
   static const String customerJobs = '/customer/jobs';
   static const String customerCreateJob = '/customer/create-job';
   static const String customerJobDetail = '/customer/jobs/:id';
+  static const String customerJobPayment = '/customer/jobs/:id/payment';
   static const String customerProfile = '/customer/profile';
 
   // Worker Routes

@@ -429,18 +429,18 @@ def ensure_default_platform_accounts() -> None:
     defaults = [
         {
             'method': PaymentMethod.BANK_TRANSFER,
-            'account_title': 'Service Pro Demo Escrow Pvt Ltd',
+            'account_title': 'Kasib Demo Escrow Pvt Ltd',
             'account_identifier': 'PK00DUMM0000000000000000',
             'bank_name': 'Demo National Bank (Test Only)',
             'instructions': (
-                'DEMO ONLY: Copy this dummy IBAN, include your Service Pro reference code '
+                'DEMO ONLY: Copy this dummy IBAN, include your Kasib reference code '
                 '(e.g. SP-XXXXXX) in remarks, and upload a screenshot + TXN ID. '
                 'Tip: TXN ending with 000 simulates rejection.'
             ),
         },
         {
             'method': PaymentMethod.RAAST,
-            'account_title': 'Service Pro Demo Raast',
+            'account_title': 'Kasib Demo Raast',
             'account_identifier': '03000000000',
             'bank_name': 'Raast Instant (Test Only)',
             'instructions': (

@@ -1,4 +1,6 @@
 import re
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from apps.accounts.models import User, RoleChoices
 
@@ -32,11 +34,38 @@ class VerifyOTPSerializer(serializers.Serializer):
     def validate_code(self, value):
         return value.strip()
 
+class EmailSignUpSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+    name = serializers.CharField(max_length=150)
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+    role = serializers.ChoiceField(
+        choices=[RoleChoices.CUSTOMER, RoleChoices.WORKER],
+        default=RoleChoices.CUSTOMER,
+    )
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
+    def validate(self, attrs):
+        candidate = User(email=attrs['email'], name=attrs['name'])
+        try:
+            validate_password(attrs['password'], user=candidate)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({'password': list(error.messages)})
+        return attrs
+
+class EmailLoginSerializer(serializers.Serializer):
+    email = serializers.EmailField(max_length=254)
+    password = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate_email(self, value):
+        return value.strip().lower()
+
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['id', 'phone', 'name', 'role', 'is_active', 'created_at']
-        read_only_fields = ['id', 'phone', 'role', 'is_active', 'created_at']
+        fields = ['id', 'phone', 'email', 'name', 'role', 'is_active', 'created_at']
+        read_only_fields = ['id', 'phone', 'email', 'role', 'is_active', 'created_at']
 
 class UserUpdateSerializer(serializers.ModelSerializer):
     role = serializers.ChoiceField(

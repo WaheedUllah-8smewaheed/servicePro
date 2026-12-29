@@ -2,6 +2,8 @@ abstract final class ApiEndpoints {
   static const String apiVersion = '/api/v1';
 
   // Auth
+  static const String emailSignUp = '$apiVersion/auth/signup/';
+  static const String emailLogin = '$apiVersion/auth/login/';
   static const String requestOtp = '$apiVersion/auth/request-otp/';
   static const String verifyOtp = '$apiVersion/auth/verify-otp/';
   static const String refreshToken = '$apiVersion/auth/refresh/';
@@ -35,4 +37,16 @@ abstract final class ApiEndpoints {
 
   // Wallet
   static const String wallet = '$apiVersion/wallet/';
+
+  // Payments
+  static const String paymentMethods = '$apiVersion/payments/methods/';
+  static const String myPayments = '$apiVersion/payments/mine/';
+  static const String paymentPlatformAccounts =
+      '$apiVersion/payments/platform-accounts/';
+  static String jobPay(int jobId) => '$apiVersion/jobs/$jobId/pay/';
+  static String paymentDetail(String id) => '$apiVersion/payments/$id/';
+  static String paymentSubmitProof(String id) =>
+      '$apiVersion/payments/$id/submit-proof/';
+  static String cashWorkerConfirm(int jobId) =>
+      '$apiVersion/jobs/$jobId/cash/worker-confirm/';
 }

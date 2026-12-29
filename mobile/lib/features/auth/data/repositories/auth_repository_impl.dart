@@ -17,6 +17,44 @@ class AuthRepositoryImpl implements AuthRepository {
   final SecureStorageService _secureStorage;
 
   @override
+  Future<Result<AuthSession>> signUpWithEmail({
+    required String name,
+    required String email,
+    required String password,
+    required UserRole role,
+  }) async {
+    try {
+      final dto = await _remoteDataSource.signUpWithEmail(
+        name: name,
+        email: email,
+        password: password,
+        role: role.apiValue,
+      );
+      await _secureStorage.saveTokens(access: dto.access, refresh: dto.refresh);
+      return Success(dto.toEntity());
+    } catch (e) {
+      return Error(ErrorMapper.map(e));
+    }
+  }
+
+  @override
+  Future<Result<AuthSession>> loginWithEmail({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final dto = await _remoteDataSource.loginWithEmail(
+        email: email,
+        password: password,
+      );
+      await _secureStorage.saveTokens(access: dto.access, refresh: dto.refresh);
+      return Success(dto.toEntity());
+    } catch (e) {
+      return Error(ErrorMapper.map(e));
+    }
+  }
+
+  @override
   Future<Result<String?>> requestOtp(String phone) async {
     try {
       final devOtp = await _remoteDataSource.requestOtp(phone);

@@ -1,6 +1,6 @@
-# Service Pro Job Lifecycle Documentation
+# Kasib Job Lifecycle Documentation
 
-This document describes the state machine, statuses, transitions, business permissions, and financial credit rules for jobs on **Service Pro** (a home-services marketplace in Pakistan with inDrive-style bidding).
+This document describes the state machine, statuses, transitions, business permissions, and financial credit rules for jobs on **Kasib** (a home-services marketplace in Pakistan with inDrive-style bidding).
 
 ---
 

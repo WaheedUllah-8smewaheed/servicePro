@@ -4,12 +4,12 @@ from apps.accounts.models import User, OTPCode
 
 @admin.register(User)
 class UserAdmin(admin.ModelAdmin):
-    list_display = ('id', 'phone', 'name', 'role', 'is_active', 'is_staff', 'created_at')
+    list_display = ('id', 'email', 'phone', 'name', 'role', 'is_active', 'is_staff', 'created_at')
     list_filter = ('role', 'is_active', 'is_staff', 'created_at')
-    search_fields = ('phone', 'name')
+    search_fields = ('email', 'phone', 'name')
     ordering = ('-created_at',)
     fieldsets = (
-        (None, {'fields': ('phone', 'name', 'role', 'password')}),
+        (None, {'fields': ('email', 'phone', 'name', 'role', 'password')}),
         ('Permissions', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
         ('Timestamps', {'fields': ('created_at',)}),
     )

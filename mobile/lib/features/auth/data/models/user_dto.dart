@@ -8,7 +8,8 @@ part 'user_dto.g.dart';
 class UserDto with _$UserDto {
   const factory UserDto({
     required int id,
-    required String phone,
+    @Default('') String phone,
+    @Default('') String email,
     @Default('') String name,
     required String role,
     @JsonKey(name: 'is_active') @Default(true) bool isActive,

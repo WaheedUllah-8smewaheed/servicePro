@@ -70,3 +70,64 @@ class AccountsAuthTests(TestCase):
         self.assertEqual(patch_res.status_code, status.HTTP_200_OK)
         user.refresh_from_db()
         self.assertEqual(user.name, 'Updated Name')
+
+    def test_email_signup_creates_account_and_returns_tokens(self):
+        response = self.client.post(reverse('email-signup'), {
+            'name': 'Email Customer',
+            'email': 'Customer@Example.com',
+            'password': 'kasib-safe-password',
+            'role': RoleChoices.CUSTOMER,
+        }, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertIn('access', response.data)
+        self.assertIn('refresh', response.data)
+        user = User.objects.get(email='customer@example.com')
+        self.assertIsNone(user.phone)
+        self.assertTrue(user.check_password('kasib-safe-password'))
+        self.assertEqual(response.data['user']['name'], 'Email Customer')
+
+    def test_email_login_accepts_registered_email_and_password(self):
+        user = User.objects.create_user(
+            email='customer@example.com',
+            name='Email Customer',
+            password='kasib-safe-password',
+        )
+
+        response = self.client.post(reverse('email-login'), {
+            'email': 'CUSTOMER@example.com',
+            'password': 'kasib-safe-password',
+        }, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn('access', response.data)
+        self.assertEqual(response.data['user']['id'], user.id)
+
+    def test_email_login_rejects_an_incorrect_password(self):
+        User.objects.create_user(
+            email='customer@example.com',
+            name='Email Customer',
+            password='kasib-safe-password',
+        )
+
+        response = self.client.post(reverse('email-login'), {
+            'email': 'customer@example.com',
+            'password': 'incorrect-password',
+        }, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_email_signup_rejects_duplicate_address(self):
+        User.objects.create_user(
+            email='customer@example.com',
+            name='Email Customer',
+            password='kasib-safe-password',
+        )
+
+        response = self.client.post(reverse('email-signup'), {
+            'name': 'Another Customer',
+            'email': 'CUSTOMER@example.com',
+            'password': 'kasib-safe-password',
+        }, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)

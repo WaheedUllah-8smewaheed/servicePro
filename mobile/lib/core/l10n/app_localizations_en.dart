@@ -9,10 +9,60 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appName => 'Service Pro';
+  String get appName => 'Kasib';
 
   @override
   String get tagline => 'Home Services Marketplace';
+
+  @override
+  String get authEmailSignInTitle => 'Welcome to Kasib';
+
+  @override
+  String get authLoginWithEmailSubtitle =>
+      'Sign in with your email and password';
+
+  @override
+  String get authEmailLabel => 'Email address';
+
+  @override
+  String get authPasswordLabel => 'Password';
+
+  @override
+  String get authConfirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get authEmailInvalid => 'Enter a valid email address';
+
+  @override
+  String get authEmailRequired => 'Email address is required';
+
+  @override
+  String get authPasswordRequired => 'Password is required';
+
+  @override
+  String get authPasswordTooShort => 'Password must be at least 8 characters';
+
+  @override
+  String get authConfirmPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get authSignInButton => 'Sign in';
+
+  @override
+  String get authSignUpButton => 'Create account';
+
+  @override
+  String get authNoAccountPrompt => 'New to Kasib? Create an account';
+
+  @override
+  String get authAlreadyAccountPrompt => 'Already have an account? Sign in';
+
+  @override
+  String get authCreateAccountTitle => 'Create your Kasib account';
+
+  @override
+  String get authCreateAccountSubtitle =>
+      'Sign up with your email and a secure password';
 
   @override
   String get commonContinue => 'Continue';

@@ -1,4 +1,4 @@
-"""ASGI config for Service Pro backend."""
+"""ASGI config for Kasib backend."""
 import os
 from django.core.asgi import get_asgi_application
 

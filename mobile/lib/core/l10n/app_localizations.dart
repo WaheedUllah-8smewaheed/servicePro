@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// App title
   ///
   /// In en, this message translates to:
-  /// **'Service Pro'**
+  /// **'Kasib'**
   String get appName;
 
   /// No description provided for @tagline.
@@ -109,6 +109,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Home Services Marketplace'**
   String get tagline;
+
+  /// The email sign-in screen heading.
+  String get authEmailSignInTitle;
+
+  /// Supporting text on the email sign-in screen.
+  String get authLoginWithEmailSubtitle;
+
+  /// Email input label.
+  String get authEmailLabel;
+
+  /// Password input label.
+  String get authPasswordLabel;
+
+  /// Confirm password input label.
+  String get authConfirmPasswordLabel;
+
+  /// Invalid email validation message.
+  String get authEmailInvalid;
+
+  /// Missing email validation message.
+  String get authEmailRequired;
+
+  /// Missing password validation message.
+  String get authPasswordRequired;
+
+  /// Minimum password length validation message.
+  String get authPasswordTooShort;
+
+  /// Password confirmation validation message.
+  String get authConfirmPasswordMismatch;
+
+  /// Email sign-in button.
+  String get authSignInButton;
+
+  /// Email sign-up button.
+  String get authSignUpButton;
+
+  /// Link to account creation.
+  String get authNoAccountPrompt;
+
+  /// Link to sign in from account creation.
+  String get authAlreadyAccountPrompt;
+
+  /// Sign-up screen title.
+  String get authCreateAccountTitle;
+
+  /// Sign-up screen description.
+  String get authCreateAccountSubtitle;
 
   /// No description provided for @commonContinue.
   ///

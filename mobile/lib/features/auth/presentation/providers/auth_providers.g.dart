@@ -134,7 +134,7 @@ final logoutUseCaseProvider = AutoDisposeProvider<LogoutUseCase>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef LogoutUseCaseRef = AutoDisposeProviderRef<LogoutUseCase>;
-String _$authControllerHash() => r'c5bae3eae27d834688a2ae30d429c5d1da00920f';
+String _$authControllerHash() => r'7b9591873cc8ef1bd199d4c56efdef63bacea37d';
 
 /// See also [AuthController].
 @ProviderFor(AuthController)

@@ -9,9 +9,9 @@ from drf_spectacular.views import (
 )
 from apps.accounts.views import CurrentUserView
 
-admin.site.site_header = 'Service Pro Administration'
-admin.site.site_title = 'Service Pro Admin'
-admin.site.index_title = 'Service Pro administration'
+admin.site.site_header = 'Kasib Administration'
+admin.site.site_title = 'Kasib Admin'
+admin.site.index_title = 'Kasib administration'
 
 api_v1_patterns = [
     # Auth endpoints

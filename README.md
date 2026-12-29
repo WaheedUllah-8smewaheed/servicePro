@@ -1,6 +1,6 @@
-# Service Pro - Home-Services Marketplace Backend (MVP)
+# Kasib - Home-Services Marketplace Backend (MVP)
 
-Backend REST API for **Service Pro**, a home-services marketplace tailored for Pakistan (e.g. Islamabad & Rawalpindi). Customers post jobs (e.g., *"fix water tap"* or *"AC gas refilling"*), verified service workers (plumbers, electricians, AC technicians) send price bids, and customers accept an offer (inDrive-style bidding model).
+Backend REST API for **Kasib**, a home-services marketplace tailored for Pakistan (e.g. Islamabad & Rawalpindi). Customers post jobs (e.g., *"fix water tap"* or *"AC gas refilling"*), verified service workers (plumbers, electricians, AC technicians) send price bids, and customers accept an offer (inDrive-style bidding model).
 
 Built with **Python 3.11+**, **Django 5**, **Django REST Framework**, and **PostgreSQL**.
 
