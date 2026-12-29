@@ -21,6 +21,7 @@ import 'package:mobile/features/jobs/presentation/pages/worker_job_detail_page.d
 import 'package:mobile/features/offers/presentation/pages/my_offers_page.dart';
 import 'package:mobile/features/profile/presentation/pages/profile_page.dart';
 import 'package:mobile/features/wallet/presentation/pages/wallet_page.dart';
+import 'package:mobile/features/wallet/presentation/pages/wallet_top_up_page.dart';
 import 'package:mobile/features/worker_profile/presentation/pages/worker_public_profile_page.dart';
 import 'package:mobile/features/worker_profile/presentation/pages/worker_verification_page.dart';
 
@@ -176,6 +177,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
           return WorkerJobDetailPage(jobId: id);
         },
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: RouteNames.workerWalletTopUp,
+        name: 'workerWalletTopUp',
+        builder: (context, state) => const WalletTopUpPage(),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,

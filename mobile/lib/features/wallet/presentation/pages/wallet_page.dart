@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile/core/error/failures.dart';
+import 'package:mobile/core/router/route_names.dart';
 import 'package:mobile/core/theme/app_spacing.dart';
 import 'package:mobile/core/theme/app_text_styles.dart';
 import 'package:mobile/core/theme/app_theme.dart';
@@ -81,6 +83,22 @@ class WalletPage extends ConsumerWidget {
                         context.l10n.walletTopUpHint,
                         style: AppTextStyles.bodySmall.copyWith(
                           color: context.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          await context.push(RouteNames.workerWalletTopUp);
+                          if (context.mounted) {
+                            await ref
+                                .read(walletControllerProvider.notifier)
+                                .refresh();
+                          }
+                        },
+                        icon: const Icon(Icons.add_rounded),
+                        label: Text(context.l10n.walletAddCredits),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: context.colorScheme.primary,
                         ),
                       ),
                     ],

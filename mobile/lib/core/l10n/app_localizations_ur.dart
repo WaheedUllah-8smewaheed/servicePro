@@ -593,7 +593,71 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get walletTopUpHint =>
-      'بولی کریڈٹ شامل کرنے کے لیے ایڈمن سے رابطہ کریں۔';
+      'بینک ٹرانسفر یا راست کے ذریعے کریڈٹ شامل کریں۔';
+
+  @override
+  String get walletAddCredits => 'والیٹ میں رقم شامل کریں';
+
+  @override
+  String get walletTopUpTitle => 'والیٹ میں رقم شامل کریں';
+
+  @override
+  String get walletTopUpInstructions =>
+      'رقم کاسب اکاؤنٹ میں منتقل کریں، پھر ٹرانزیکشن آئی ڈی اور رسید ایڈمن کی منظوری کے لیے جمع کریں۔ منظور شدہ رقم پہلے منفی بیلنس کم کرے گی؛ باقی رقم والیٹ کریڈٹ بن جائے گی۔';
+
+  @override
+  String get walletTopUpAccount => 'بینک یا راست اکاؤنٹ';
+
+  @override
+  String get walletTopUpAccountInfo => 'اس اکاؤنٹ میں رقم منتقل کریں';
+
+  @override
+  String get walletTopUpTxnIdLabel => 'منتقلی کی ٹرانزیکشن آئی ڈی';
+
+  @override
+  String get walletTopUpAmount => 'رقم (روپے)';
+
+  @override
+  String get walletTopUpAmountInvalid => 'صفر سے زیادہ رقم درج کریں۔';
+
+  @override
+  String get walletTopUpTxnRequired => 'منتقلی کی ٹرانزیکشن آئی ڈی درج کریں۔';
+
+  @override
+  String get walletTopUpChooseProof => 'منتقلی کی رسید منتخب کریں';
+
+  @override
+  String get walletTopUpProofRequired => 'منتقلی کی رسید کی تصویر منتخب کریں۔';
+
+  @override
+  String get walletTopUpSubmit => 'والیٹ درخواست جمع کریں';
+
+  @override
+  String get walletTopUpSubmitted =>
+      'والیٹ میں رقم شامل کرنے کی درخواست جانچ کے لیے جمع ہوگئی۔';
+
+  @override
+  String get walletTopUpNoAccounts =>
+      'فی الحال کوئی بینک یا راست اکاؤنٹ دستیاب نہیں۔ سپورٹ سے رابطہ کریں۔';
+
+  @override
+  String get walletTopUpHistory => 'والیٹ میں رقم شامل کرنے کی درخواستیں';
+
+  @override
+  String get walletTopUpNoRequests =>
+      'آپ نے ابھی تک والیٹ میں رقم شامل کرنے کی درخواست نہیں دی۔';
+
+  @override
+  String get walletTopUpReviewNote => 'جانچ کا نوٹ';
+
+  @override
+  String get walletTopUpPending => 'جانچ کے انتظار میں';
+
+  @override
+  String get walletTopUpApproved => 'منظور شدہ';
+
+  @override
+  String get walletTopUpRejected => 'مسترد شدہ';
 
   @override
   String walletCreditsUnit(String amount) {

@@ -1193,8 +1193,128 @@ abstract class AppLocalizations {
   /// No description provided for @walletTopUpHint.
   ///
   /// In en, this message translates to:
-  /// **'Contact admin to top up your bid credits.'**
+  /// **'Add credits by bank transfer or Raast.'**
   String get walletTopUpHint;
+
+  /// No description provided for @walletAddCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up wallet'**
+  String get walletAddCredits;
+
+  /// No description provided for @walletTopUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Top up wallet'**
+  String get walletTopUpTitle;
+
+  /// No description provided for @walletTopUpInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer the amount to a Kasib account, then submit the transaction ID and receipt for admin approval. Approved payments first clear any negative balance; remaining funds become wallet credits.'**
+  String get walletTopUpInstructions;
+
+  /// No description provided for @walletTopUpAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank or Raast account'**
+  String get walletTopUpAccount;
+
+  /// No description provided for @walletTopUpAccountInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer to this account'**
+  String get walletTopUpAccountInfo;
+
+  /// No description provided for @walletTopUpTxnIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer transaction ID'**
+  String get walletTopUpTxnIdLabel;
+
+  /// No description provided for @walletTopUpAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (PKR)'**
+  String get walletTopUpAmount;
+
+  /// No description provided for @walletTopUpAmountInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than zero.'**
+  String get walletTopUpAmountInvalid;
+
+  /// No description provided for @walletTopUpTxnRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the transfer transaction ID.'**
+  String get walletTopUpTxnRequired;
+
+  /// No description provided for @walletTopUpChooseProof.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose transfer receipt'**
+  String get walletTopUpChooseProof;
+
+  /// No description provided for @walletTopUpProofRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an image of your transfer receipt.'**
+  String get walletTopUpProofRequired;
+
+  /// No description provided for @walletTopUpSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit top-up request'**
+  String get walletTopUpSubmit;
+
+  /// No description provided for @walletTopUpSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up request submitted for review.'**
+  String get walletTopUpSubmitted;
+
+  /// No description provided for @walletTopUpNoAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No bank or Raast accounts are currently available. Please contact support.'**
+  String get walletTopUpNoAccounts;
+
+  /// No description provided for @walletTopUpHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up requests'**
+  String get walletTopUpHistory;
+
+  /// No description provided for @walletTopUpNoRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not submitted any top-up requests.'**
+  String get walletTopUpNoRequests;
+
+  /// No description provided for @walletTopUpReviewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Review note'**
+  String get walletTopUpReviewNote;
+
+  /// No description provided for @walletTopUpPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending review'**
+  String get walletTopUpPending;
+
+  /// No description provided for @walletTopUpApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get walletTopUpApproved;
+
+  /// No description provided for @walletTopUpRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get walletTopUpRejected;
 
   /// No description provided for @walletCreditsUnit.
   ///

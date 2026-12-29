@@ -37,6 +37,7 @@ abstract final class ApiEndpoints {
 
   // Wallet
   static const String wallet = '$apiVersion/wallet/';
+  static const String walletTopUps = '$apiVersion/wallet/top-ups/';
 
   // Payments
   static const String paymentMethods = '$apiVersion/payments/methods/';

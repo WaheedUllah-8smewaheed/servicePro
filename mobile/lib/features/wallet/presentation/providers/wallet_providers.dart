@@ -11,6 +11,24 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'wallet_providers.g.dart';
 
+final walletTopUpAccountsProvider =
+    FutureProvider<List<WalletTopUpAccountEntity>>((ref) async {
+  final result = await ref.watch(walletRepositoryProvider).getTopUpAccounts();
+  return switch (result) {
+    Success(:final data) => data,
+    Error(:final failure) => throw failure,
+  };
+});
+
+final walletTopUpRequestsProvider =
+    FutureProvider<List<WalletTopUpRequestEntity>>((ref) async {
+  final result = await ref.watch(walletRepositoryProvider).getTopUpRequests();
+  return switch (result) {
+    Success(:final data) => data,
+    Error(:final failure) => throw failure,
+  };
+});
+
 @riverpod
 WalletRemoteDataSource walletRemoteDataSource(Ref ref) {
   return WalletRemoteDataSourceImpl(ref.watch(dioProvider));

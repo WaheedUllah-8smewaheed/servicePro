@@ -10,12 +10,12 @@ abstract final class Env {
     }
 
     if (kIsWeb) {
-      return 'http://localhost:8090';
+      return 'http://localhost:8000';
     }
 
     return switch (defaultTargetPlatform) {
-      TargetPlatform.android => 'http://10.0.2.2:8090',
-      _ => 'http://localhost:8090',
+      TargetPlatform.android => 'http://10.0.2.2:8000',
+      _ => 'http://localhost:8000',
     };
   }
 

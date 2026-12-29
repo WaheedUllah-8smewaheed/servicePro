@@ -151,12 +151,12 @@ required image are skipped by the verify action.
 
 ## Running the Automated Test Suite
 
-Run the full Django test suite across all six applications:
+Run the Django test suite across the marketplace applications:
 ```bash
-python manage.py test apps.accounts apps.workers apps.jobs apps.offers apps.wallet apps.reviews
+python manage.py test apps.accounts apps.workers apps.jobs apps.offers apps.wallet apps.reviews apps.payments
 ```
 
-All 24 unit and integration tests will execute and pass against an isolated test database.
+Tests run against an isolated test database.
 
 ---
 
@@ -297,3 +297,24 @@ curl -X GET http://127.0.0.1:8000/api/v1/wallet/ \
   -H "Authorization: Bearer $WORKER_TOKEN"
 ```
 *Displays current balance and complete transaction history (`bid_fee` of -10, `commission` of -140, etc.).*
+
+### Worker Wallet Top-Ups
+
+Apply migrations before using top-ups:
+```bash
+python manage.py migrate
+```
+
+In Django Admin, add active business accounts under **Payments → Platform accounts**
+using **Bank Transfer** or **Raast**. Workers can then open **Wallet → Top up wallet**,
+choose an account, enter a custom amount and transfer transaction ID, and upload the
+receipt. The request stays pending and does not change the wallet until staff approve it.
+Approval credits the submitted amount atomically (first reducing a negative balance);
+rejection leaves the balance unchanged.
+
+Review requests under **Wallet → Wallet top-up requests**. Select pending requests and
+use **Approve selected pending top-up requests** or **Reject selected pending top-up
+requests**; rejection requires a review reason. Staff can also select wallets under
+**Wallets** and use **Apply custom adjustment to selected wallets** with a positive
+credit or negative debit and an audit reason. Debits that would make a wallet negative
+are skipped.

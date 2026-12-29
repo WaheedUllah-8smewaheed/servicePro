@@ -595,7 +595,71 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletNoTransactions => 'No transactions yet.';
 
   @override
-  String get walletTopUpHint => 'Contact admin to top up your bid credits.';
+  String get walletTopUpHint => 'Add credits by bank transfer or Raast.';
+
+  @override
+  String get walletAddCredits => 'Top up wallet';
+
+  @override
+  String get walletTopUpTitle => 'Top up wallet';
+
+  @override
+  String get walletTopUpInstructions =>
+      'Transfer the amount to a Kasib account, then submit the transaction ID and receipt for admin approval. Approved payments first clear any negative balance; remaining funds become wallet credits.';
+
+  @override
+  String get walletTopUpAccount => 'Bank or Raast account';
+
+  @override
+  String get walletTopUpAccountInfo => 'Transfer to this account';
+
+  @override
+  String get walletTopUpTxnIdLabel => 'Transfer transaction ID';
+
+  @override
+  String get walletTopUpAmount => 'Amount (PKR)';
+
+  @override
+  String get walletTopUpAmountInvalid => 'Enter an amount greater than zero.';
+
+  @override
+  String get walletTopUpTxnRequired => 'Enter the transfer transaction ID.';
+
+  @override
+  String get walletTopUpChooseProof => 'Choose transfer receipt';
+
+  @override
+  String get walletTopUpProofRequired =>
+      'Choose an image of your transfer receipt.';
+
+  @override
+  String get walletTopUpSubmit => 'Submit top-up request';
+
+  @override
+  String get walletTopUpSubmitted => 'Top-up request submitted for review.';
+
+  @override
+  String get walletTopUpNoAccounts =>
+      'No bank or Raast accounts are currently available. Please contact support.';
+
+  @override
+  String get walletTopUpHistory => 'Top-up requests';
+
+  @override
+  String get walletTopUpNoRequests =>
+      'You have not submitted any top-up requests.';
+
+  @override
+  String get walletTopUpReviewNote => 'Review note';
+
+  @override
+  String get walletTopUpPending => 'Pending review';
+
+  @override
+  String get walletTopUpApproved => 'Approved';
+
+  @override
+  String get walletTopUpRejected => 'Rejected';
 
   @override
   String walletCreditsUnit(String amount) {

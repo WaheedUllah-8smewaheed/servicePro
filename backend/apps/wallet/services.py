@@ -1,7 +1,14 @@
 from decimal import Decimal
 from django.db import transaction
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
-from apps.wallet.models import Wallet, Transaction, TransactionType
+from apps.wallet.models import (
+    Wallet,
+    Transaction,
+    TransactionType,
+    WalletTopUpRequest,
+    WalletTopUpStatus,
+)
 
 class InsufficientBalanceError(ValidationError):
     pass
@@ -45,3 +52,46 @@ def create_wallet_transaction(
     )
 
     return tx
+
+@transaction.atomic
+def review_wallet_topup_request(
+    request_id: int,
+    *,
+    reviewer,
+    approve: bool,
+    note: str = '',
+) -> WalletTopUpRequest:
+    """Review a top-up once and credit its wallet atomically when approved."""
+    topup = WalletTopUpRequest.objects.select_for_update().select_related(
+        'wallet',
+    ).get(pk=request_id)
+    if topup.status != WalletTopUpStatus.PENDING:
+        raise ValidationError('This top-up request has already been reviewed.')
+
+    cleaned_note = note.strip()
+    if not approve and not cleaned_note:
+        raise ValidationError('A reason is required when rejecting a top-up request.')
+
+    if approve:
+        create_wallet_transaction(
+            wallet=topup.wallet,
+            amount=topup.amount,
+            transaction_type=TransactionType.TOPUP,
+            reference=f"WALLET-TOPUP-{topup.pk}",
+            note=f"Top-up approved. Transfer ID: {topup.submitted_txn_id}",
+            allow_negative=True,
+        )
+        topup.status = WalletTopUpStatus.APPROVED
+    else:
+        topup.status = WalletTopUpStatus.REJECTED
+
+    topup.review_note = cleaned_note
+    topup.reviewed_by = reviewer
+    topup.reviewed_at = timezone.now()
+    topup.save(update_fields=[
+        'status',
+        'review_note',
+        'reviewed_by',
+        'reviewed_at',
+    ])
+    return topup

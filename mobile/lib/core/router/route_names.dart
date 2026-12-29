@@ -22,6 +22,7 @@ abstract final class RouteNames {
   static const String workerJobDetail = '/worker/jobs/:id';
   static const String workerOffers = '/worker/offers';
   static const String workerWallet = '/worker/wallet';
+  static const String workerWalletTopUp = '/worker/wallet/top-up';
   static const String workerProfile = '/worker/profile';
   static const String workerVerification = '/worker/verification';
   static const String workerPublicProfile = '/workers/:id';
