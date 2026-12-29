@@ -137,7 +137,7 @@ builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Service Pro API",
+        Title = "Kasib API",
         Description = "Home-services marketplace API for Pakistan (inDrive-style bidding)",
         Version = "1.0.0",
     });
@@ -194,7 +194,7 @@ app.UseStaticFiles(new StaticFileOptions
 app.UseSwagger(options => options.RouteTemplate = "api/schema/{documentName}.json");
 app.UseSwaggerUI(options =>
 {
-    options.SwaggerEndpoint("/api/schema/v1.json", "Service Pro API v1");
+    options.SwaggerEndpoint("/api/schema/v1.json", "Kasib API v1");
     options.RoutePrefix = "api/docs";
 });
 app.MapGet("/api/schema/", (ISwaggerProvider provider) =>

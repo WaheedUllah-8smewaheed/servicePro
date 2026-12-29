@@ -1,7 +1,9 @@
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using ServiceHubApi.Auth;
 using ServiceHubApi.Data;
 using ServiceHubApi.DTOs;
@@ -16,8 +18,105 @@ public sealed partial class AuthController(
     ServiceHubDbContext db,
     IConfiguration configuration,
     JwtTokenService tokenService,
-    CurrentUserContext currentUser) : ControllerBase
+    CurrentUserContext currentUser,
+    IPasswordHasher<AccountsUser> passwordHasher) : ControllerBase
 {
+    [AllowAnonymous]
+    [HttpPost("auth/signup/")]
+    public async Task<IActionResult> SignUp(
+        [FromBody] EmailSignUpDto request,
+        CancellationToken cancellationToken)
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+        if (await db.AccountsUser.AnyAsync(
+                user => user.Email != null && user.Email.ToLower() == email,
+                cancellationToken))
+        {
+            return BadRequest(ApiErrorContract.Validation(
+                "email",
+                "An account with this email address already exists."));
+        }
+
+        var user = new AccountsUser
+        {
+            Email = email,
+            Phone = null,
+            Name = request.Name.Trim(),
+            Role = request.Role,
+            IsActive = true,
+            IsStaff = false,
+            IsSuperuser = false,
+            CreatedAt = DateTime.UtcNow,
+        };
+        user.Password = passwordHasher.HashPassword(user, request.Password);
+        db.AccountsUser.Add(user);
+
+        try
+        {
+            await using var transaction =
+                await db.Database.BeginTransactionAsync(cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+            await EnsureWorkerRelatedEntitiesAsync(user, cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+            var (access, refresh) = tokenService.CreateTokenPair(user);
+            await transaction.CommitAsync(cancellationToken);
+
+            return StatusCode(StatusCodes.Status201Created, new
+            {
+                success = true,
+                access,
+                refresh,
+                user = ToUserResponse(user),
+                is_new_user = true,
+            });
+        }
+        catch (DbUpdateException exception)
+            when (exception.InnerException is PostgresException
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation,
+                ConstraintName: "accounts_user_email_key",
+            })
+        {
+            return BadRequest(ApiErrorContract.Validation(
+                "email",
+                "An account with this email address already exists."));
+        }
+    }
+
+    [AllowAnonymous]
+    [HttpPost("auth/login/")]
+    public async Task<IActionResult> Login(
+        [FromBody] EmailLoginDto request,
+        CancellationToken cancellationToken)
+    {
+        var email = request.Email.Trim().ToLowerInvariant();
+        var user = await db.AccountsUser.SingleOrDefaultAsync(
+            item => item.Email != null && item.Email.ToLower() == email,
+            cancellationToken);
+        if (user is null
+            || !user.IsActive
+            || passwordHasher.VerifyHashedPassword(user, user.Password, request.Password)
+                == PasswordVerificationResult.Failed)
+        {
+            return BadRequest(ApiErrorContract.Create(
+                "ValidationError",
+                "Email or password is incorrect.",
+                new Dictionary<string, object?> { ["detail"] = "Email or password is incorrect." }));
+        }
+
+        user.LastLogin = DateTime.UtcNow;
+        await db.SaveChangesAsync(cancellationToken);
+        var (access, refresh) = tokenService.CreateTokenPair(user);
+        return Ok(new
+        {
+            success = true,
+            access,
+            refresh,
+            user = ToUserResponse(user),
+            is_new_user = false,
+        });
+    }
+
     [AllowAnonymous]
     [HttpPost("auth/request-otp/")]
     public async Task<IActionResult> RequestOtp(
@@ -127,35 +226,7 @@ public sealed partial class AuthController(
             user.Name = name;
         }
 
-        if (user.Role == "worker")
-        {
-            if (!await db.WorkersWorkerprofile.AnyAsync(profile => profile.UserId == user.Id, cancellationToken))
-            {
-                db.WorkersWorkerprofile.Add(new WorkersWorkerprofile
-                {
-                    UserId = user.Id,
-                    Bio = string.Empty,
-                    ExperienceYears = 0,
-                    CnicNumber = string.Empty,
-                    VerificationStatus = "pending",
-                    RejectionReason = string.Empty,
-                    Tier = "new",
-                    RatingAvg = 0m,
-                    RatingCount = 0,
-                    JobsCompleted = 0,
-                    IsAvailable = true,
-                });
-            }
-
-            if (!await db.WalletWallet.AnyAsync(wallet => wallet.WorkerId == user.Id, cancellationToken))
-            {
-                db.WalletWallet.Add(new WalletWallet
-                {
-                    WorkerId = user.Id,
-                    Balance = 0m,
-                });
-            }
-        }
+        await EnsureWorkerRelatedEntitiesAsync(user, cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
         var (access, refresh) = tokenService.CreateTokenPair(user);
@@ -226,31 +297,7 @@ public sealed partial class AuthController(
             user.Name = request.Name;
         }
 
-        if (user.Role == "worker")
-        {
-            if (!await db.WorkersWorkerprofile.AnyAsync(profile => profile.UserId == user.Id, cancellationToken))
-            {
-                db.WorkersWorkerprofile.Add(new WorkersWorkerprofile
-                {
-                    UserId = user.Id,
-                    Bio = string.Empty,
-                    ExperienceYears = 0,
-                    CnicNumber = string.Empty,
-                    VerificationStatus = "pending",
-                    RejectionReason = string.Empty,
-                    Tier = "new",
-                    RatingAvg = 0m,
-                    RatingCount = 0,
-                    JobsCompleted = 0,
-                    IsAvailable = true,
-                });
-            }
-
-            if (!await db.WalletWallet.AnyAsync(wallet => wallet.WorkerId == user.Id, cancellationToken))
-            {
-                db.WalletWallet.Add(new WalletWallet { WorkerId = user.Id, Balance = 0m });
-            }
-        }
+        await EnsureWorkerRelatedEntitiesAsync(user, cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
         return Ok(new { success = true, user = ToUserResponse(user) });
@@ -260,13 +307,54 @@ public sealed partial class AuthController(
         phone.Trim().Replace(" ", string.Empty, StringComparison.Ordinal)
             .Replace("-", string.Empty, StringComparison.Ordinal);
 
+    private async Task EnsureWorkerRelatedEntitiesAsync(
+        AccountsUser user,
+        CancellationToken cancellationToken)
+    {
+        if (user.Role != "worker")
+        {
+            return;
+        }
+
+        if (!await db.WorkersWorkerprofile.AnyAsync(
+                profile => profile.UserId == user.Id,
+                cancellationToken))
+        {
+            db.WorkersWorkerprofile.Add(new WorkersWorkerprofile
+            {
+                UserId = user.Id,
+                Bio = string.Empty,
+                ExperienceYears = 0,
+                CnicNumber = string.Empty,
+                VerificationStatus = "pending",
+                RejectionReason = string.Empty,
+                Tier = "new",
+                RatingAvg = 0m,
+                RatingCount = 0,
+                JobsCompleted = 0,
+                IsAvailable = true,
+            });
+        }
+
+        if (!await db.WalletWallet.AnyAsync(
+                wallet => wallet.WorkerId == user.Id,
+                cancellationToken))
+        {
+            db.WalletWallet.Add(new WalletWallet
+            {
+                WorkerId = user.Id,
+                Balance = 0m,
+            });
+        }
+    }
+
     private static DateTime NormalizeUtc(DateTime value) =>
         value.Kind == DateTimeKind.Unspecified
             ? DateTime.SpecifyKind(value, DateTimeKind.Utc)
             : value.ToUniversalTime();
 
     private static UserResponseDto ToUserResponse(AccountsUser user) =>
-        new(user.Id, user.Phone, user.Name, user.Role, user.IsActive, NormalizeUtc(user.CreatedAt));
+        new(user.Id, user.Phone, user.Email, user.Name, user.Role, user.IsActive, NormalizeUtc(user.CreatedAt));
 
     private IActionResult OtpFailure(string message) =>
         BadRequest(new

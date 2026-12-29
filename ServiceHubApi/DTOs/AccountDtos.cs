@@ -26,6 +26,36 @@ public sealed class VerifyOtpDto
     public string Role { get; init; } = "customer";
 }
 
+public sealed class EmailSignUpDto
+{
+    [Required]
+    [EmailAddress]
+    [StringLength(254)]
+    public string Email { get; init; } = string.Empty;
+
+    [Required]
+    [StringLength(150)]
+    public string Name { get; init; } = string.Empty;
+
+    [Required]
+    [StringLength(128, MinimumLength = 8)]
+    public string Password { get; init; } = string.Empty;
+
+    [RegularExpression("^(customer|worker)$")]
+    public string Role { get; init; } = "customer";
+}
+
+public sealed class EmailLoginDto
+{
+    [Required]
+    [EmailAddress]
+    [StringLength(254)]
+    public string Email { get; init; } = string.Empty;
+
+    [Required]
+    public string Password { get; init; } = string.Empty;
+}
+
 public sealed class RefreshTokenDto
 {
     [Required]
@@ -43,7 +73,8 @@ public sealed class UserUpdateDto
 
 public sealed record UserResponseDto(
     long Id,
-    string Phone,
+    string? Phone,
+    string? Email,
     string Name,
     string Role,
     bool IsActive,

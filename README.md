@@ -8,7 +8,7 @@ Built with **Python 3.11+**, **Django 5**, **Django REST Framework**, and **Post
 
 ## Features
 
-- **Phone-based OTP Authentication**: Zero password hassle for everyday customers and workers. Built-in `DEV_OTP` mode for local testing.
+- **Email/Password and Phone OTP Authentication**: Email accounts use `/api/v1/auth/signup/` and `/api/v1/auth/login/`; existing phone OTP authentication remains supported. Built-in `DEV_OTP` mode is available for local OTP testing.
 - **Role-based Access Control**: Distinct capabilities for `customer`, `worker`, and `admin` with dedicated DRF permission classes.
 - **Worker Verification & Tiering**: A valid 13-digit CNIC is saved in canonical `#####-#######-#` format and verifies the worker profile; business photos are shown on public profiles.
 - **Privacy by Design**: Customer and worker phone numbers remain masked until an offer is accepted. CNIC details are private; only business photos appear on public worker profiles.

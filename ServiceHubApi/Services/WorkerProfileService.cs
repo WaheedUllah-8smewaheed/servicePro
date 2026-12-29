@@ -200,7 +200,7 @@ public sealed class WorkerProfileService(
         return new WorkerOwnerResponseDto(
             profile.Id,
             worker.Name,
-            worker.Phone,
+            worker.Phone ?? string.Empty,
             profile.Bio,
             profile.ExperienceYears,
             media.GetUrl(profile.ProfilePhoto),

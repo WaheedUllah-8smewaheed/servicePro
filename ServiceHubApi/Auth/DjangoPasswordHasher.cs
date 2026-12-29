@@ -9,11 +9,25 @@ namespace ServiceHubApi.Auth;
 public sealed class DjangoPasswordHasher : IPasswordHasher<AccountsUser>
 {
     private const string DjangoAlgorithm = "pbkdf2_sha256";
+    private const int DjangoIterations = 1_000_000;
+    private const int SaltLength = 12;
+    private const int HashLength = 32;
     private const int MaximumIterations = 10_000_000;
     private readonly PasswordHasher<AccountsUser> identityHasher = new();
 
-    public string HashPassword(AccountsUser user, string password) =>
-        identityHasher.HashPassword(user, password);
+    public string HashPassword(AccountsUser user, string password)
+    {
+        var salt = RandomNumberGenerator.GetString(
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+            SaltLength);
+        var hash = Rfc2898DeriveBytes.Pbkdf2(
+            Encoding.UTF8.GetBytes(password),
+            Encoding.UTF8.GetBytes(salt),
+            DjangoIterations,
+            HashAlgorithmName.SHA256,
+            HashLength);
+        return $"{DjangoAlgorithm}${DjangoIterations}${salt}${Convert.ToBase64String(hash)}";
+    }
 
     public PasswordVerificationResult VerifyHashedPassword(
         AccountsUser user,

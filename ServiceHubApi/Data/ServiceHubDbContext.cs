@@ -79,12 +79,17 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasIndex(e => e.Phone, "accounts_user_phone_key").IsUnique();
 
+            entity.HasIndex(e => e.Email, "accounts_user_email_key").IsUnique();
+
             entity.HasIndex(e => e.Role, "accounts_user_role_57e97df0");
 
             entity.HasIndex(e => e.Role, "accounts_user_role_57e97df0_like").HasOperators(new[] { "varchar_pattern_ops" });
 
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.CreatedAt).HasColumnName("created_at");
+            entity.Property(e => e.Email)
+                .HasMaxLength(254)
+                .HasColumnName("email");
             entity.Property(e => e.IsActive).HasColumnName("is_active");
             entity.Property(e => e.IsStaff).HasColumnName("is_staff");
             entity.Property(e => e.IsSuperuser).HasColumnName("is_superuser");
