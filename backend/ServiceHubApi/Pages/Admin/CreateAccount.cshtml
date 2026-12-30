@@ -1,0 +1,28 @@
+@page "/admin/account/new"
+@model CreateAccountModel
+@{
+    ViewData["Title"] = "Create user";
+    ViewData["Nav"] = "Accounts";
+}
+<div class="row"><a href="/admin/records/accounts">← Accounts</a></div>
+<form method="post" class="panel" style="max-width:680px">
+    <h2>Account details</h2>
+    <p>This account can sign in immediately. Workers still need to submit their documents for approval.</p>
+    <div asp-validation-summary="All" role="alert"></div>
+    <label asp-for="Input.Name">Full name</label>
+    <input asp-for="Input.Name" required maxlength="150" autocomplete="off" />
+    <label asp-for="Input.Email">Email address</label>
+    <input asp-for="Input.Email" type="email" maxlength="254" required autocomplete="off" />
+    <label asp-for="Input.Role">Role</label>
+    <select asp-for="Input.Role" required>
+        <option value="customer">Customer</option>
+        <option value="worker">Worker</option>
+    </select>
+    <label for="password">Password</label>
+    <input id="password" type="password" name="Input.Password" minlength="8" maxlength="1024" required autocomplete="new-password" />
+    <p>Use at least 8 characters and avoid words from the email address. Share the password privately.</p>
+    <div class="filters">
+        <button class="primary">Create user</button>
+        <a href="/admin/records/accounts">Cancel</a>
+    </div>
+</form>

@@ -12,7 +12,14 @@
         _ => ("Open the related job to see the review in context.", "Name, comment, review ID or job ID")
     };
 }
-<p>@hint</p>
+@if (Model.Kind == "accounts")
+{
+    <div class="row">
+        <p>Open an account to manage access or delete an unused account.</p>
+        <a class="button primary" asp-page="/Admin/CreateAccount">+ Create user</a>
+    </div>
+}
+else { <p>@hint</p> }
 <form method="get" action="@Request.Path" class="filters">
     <input type="search" name="q" value="@Model.Q" placeholder="@search" aria-label="Search records" maxlength="120" />
     <select name="status" aria-label="Filter records">

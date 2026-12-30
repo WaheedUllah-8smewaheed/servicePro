@@ -48,27 +48,11 @@ public sealed partial class AuthController(
                 "An account with this email address already exists."));
         }
 
-        var user = new AccountsUser
-        {
-            Email = email,
-            Phone = null,
-            Name = request.Name.Trim(),
-            Role = request.Role,
-            IsActive = true,
-            IsStaff = false,
-            IsSuperuser = false,
-            CreatedAt = DateTime.UtcNow,
-        };
-        user.Password = passwordHasher.HashPassword(user, request.Password);
-        db.AccountsUser.Add(user);
-
         try
         {
             await using var transaction =
                 await db.Database.BeginTransactionAsync(cancellationToken);
-            await db.SaveChangesAsync(cancellationToken);
-            await EnsureWorkerRelatedEntitiesAsync(user, cancellationToken);
-            await db.SaveChangesAsync(cancellationToken);
+            var user = await MemberRegistration.CreateAsync(db, passwordHasher, request, cancellationToken);
             var (access, refresh) = tokenService.CreateTokenPair(user);
             await transaction.CommitAsync(cancellationToken);
 
@@ -245,7 +229,7 @@ public sealed partial class AuthController(
             user.Name = name;
         }
 
-        await EnsureWorkerRelatedEntitiesAsync(user, cancellationToken);
+        await MemberRegistration.EnsureWorkerRelatedEntitiesAsync(db, user, cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
         var (access, refresh) = tokenService.CreateTokenPair(user);
@@ -316,7 +300,7 @@ public sealed partial class AuthController(
             user.Name = request.Name.Trim();
         }
 
-        await EnsureWorkerRelatedEntitiesAsync(user, cancellationToken);
+        await MemberRegistration.EnsureWorkerRelatedEntitiesAsync(db, user, cancellationToken);
 
         await db.SaveChangesAsync(cancellationToken);
         return Ok(new { success = true, user = ToUserResponse(user) });
@@ -325,47 +309,6 @@ public sealed partial class AuthController(
     private static string NormalizePhone(string phone) =>
         phone.Trim().Replace(" ", string.Empty, StringComparison.Ordinal)
             .Replace("-", string.Empty, StringComparison.Ordinal);
-
-    private async Task EnsureWorkerRelatedEntitiesAsync(
-        AccountsUser user,
-        CancellationToken cancellationToken)
-    {
-        if (user.Role != "worker")
-        {
-            return;
-        }
-
-        if (!await db.WorkersWorkerprofile.AnyAsync(
-                profile => profile.UserId == user.Id,
-                cancellationToken))
-        {
-            db.WorkersWorkerprofile.Add(new WorkersWorkerprofile
-            {
-                UserId = user.Id,
-                Bio = string.Empty,
-                ExperienceYears = 0,
-                CnicNumber = string.Empty,
-                VerificationStatus = "pending",
-                RejectionReason = string.Empty,
-                Tier = "new",
-                RatingAvg = 0m,
-                RatingCount = 0,
-                JobsCompleted = 0,
-                IsAvailable = true,
-            });
-        }
-
-        if (!await db.WalletWallet.AnyAsync(
-                wallet => wallet.WorkerId == user.Id,
-                cancellationToken))
-        {
-            db.WalletWallet.Add(new WalletWallet
-            {
-                WorkerId = user.Id,
-                Balance = 0m,
-            });
-        }
-    }
 
     private static DateTime NormalizeUtc(DateTime value) =>
         value.Kind == DateTimeKind.Unspecified

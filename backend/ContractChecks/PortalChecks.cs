@@ -53,7 +53,7 @@ internal static class PortalChecks
         }
         var paths = routes.Select(r => r.RoutePattern.RawText!.Trim('/').ToLowerInvariant()).ToArray();
         foreach (var path in new[] { "admin", "admin/login", "admin/workers/workerprofile", "admin/job/{id:long}",
-            "admin/account/{id:long}", "admin/review/{kind}/{id}", "admin/records/", "admin/finance/" })
+            "admin/account/new", "admin/account/{id:long}", "admin/review/{kind}/{id}", "admin/records/", "admin/finance/" })
             check(paths.Any(p => p == path || (path.EndsWith('/') && p.StartsWith(path))), "Missing portal route " + path);
         var links = app.Services.GetRequiredService<LinkGenerator>();
         check(links.GetPathByPage("/Admin/Index") == "/admin", "Dashboard link");
@@ -68,6 +68,10 @@ internal static class PortalChecks
         check(media.GetUrl("workers/business/shop.jpg") == "/media/workers/business/shop.jpg", "Public photo URL");
 
         using var db = new ServiceHubDbContext(new DbContextOptionsBuilder<ServiceHubDbContext>().UseNpgsql().Options);
+        var deletionSql = AccountModel.Deletable(db).ToQueryString();
+        foreach (var table in new[] { "jobs_job", "offers_offer", "payments_payment", "reviews_review",
+            "wallet_wallet", "wallet_transaction", "wallet_wallettopuprequest", "workers_workerprofile" })
+            check(deletionSql.Contains(table), "Account deletion guard for " + table);
         var count = 0;
         foreach (var section in new[] { "workers", "payments", "topups", "accounts", "jobs", "offers", "reviews" })
         {
