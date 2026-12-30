@@ -12,14 +12,58 @@ class AppLocalizationsUr extends AppLocalizations {
   String get appName => 'کاسب';
 
   @override
-  String get tagline => 'گھریلو خدمات کی مارکیٹ پلیس';
+  String get welcomeHeadline => 'ہر گھر کے لیے ہنرمند افراد';
 
   @override
-  String get authEmailSignInTitle => 'کاسب میں خوش آمدید';
+  String get welcomeMessage =>
+      'قریب ہی مدد تلاش کریں یا اپنے ہنر سے کمائیں۔ کام شروع ہونے سے پہلے قیمت طے کریں۔';
+
+  @override
+  String get jobFormTitle => 'کاریگر کو کام کی تفصیل بتائیں';
+
+  @override
+  String get jobFormHint =>
+      'جگہ، وقت اور تفصیل شامل کریں تاکہ کاریگر قیمت بتا سکیں۔';
+
+  @override
+  String jobProgress(int count) {
+    return '۴ میں سے $count حصے مکمل';
+  }
+
+  @override
+  String get jobPreview => 'کام کا پیش منظر';
+
+  @override
+  String get jobPreviewTitle => 'کام کا مختصر عنوان لکھیں';
+
+  @override
+  String get jobPreviewLocation => 'شہر اور علاقہ منتخب کریں';
+
+  @override
+  String get jobFlexible => 'وقت طے نہیں';
+
+  @override
+  String get jobOpenBudget => 'پیشکشوں کا انتظار ہے';
+
+  @override
+  String get jobTimingBudget => 'وقت اور بجٹ';
+
+  @override
+  String get jobAfterPost =>
+      'کام پوسٹ ہونے پر آپ کے علاقے کے تصدیق شدہ کاریگر پیشکش بھیج سکیں گے۔';
+
+  @override
+  String get workerFeedHeading => 'آپ کے ہنر کے مطابق کام';
+
+  @override
+  String get tagline => 'آپ کے گھر کے لیے مقامی خدمات';
+
+  @override
+  String get authEmailSignInTitle => 'کاسب میں سائن اِن کریں';
 
   @override
   String get authLoginWithEmailSubtitle =>
-      'اپنے ای میل اور پاس ورڈ سے سائن اِن کریں';
+      'اپنے کام اور پیشکشیں دیکھنے کے لیے واپس آئیں۔';
 
   @override
   String get authEmailLabel => 'ای میل ایڈریس';
@@ -62,7 +106,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get authCreateAccountSubtitle =>
-      'اپنے ای میل اور محفوظ پاس ورڈ سے رجسٹر کریں';
+      'اپنی تفصیلات درج کریں اور بتائیں کہ آپ کاسب کیسے استعمال کرنا چاہتے ہیں۔';
 
   @override
   String get commonContinue => 'آگے بڑھیں';
@@ -139,7 +183,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String authVerifySubtitle(String phone) {
-    return '$phone پر بھیجا گیا 6 ہندسوں کا کوڈ درج کریں';
+    return '$phone کے لیے چھ ہندسوں کا کوڈ درج کریں۔';
   }
 
   @override
@@ -156,7 +200,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get authRegisterSubtitle =>
-      'اپنا نام درج کریں اور بتائیں کہ آپ کاسب کو کس طرح استعمال کرنا چاہتے ہیں';
+      'اپنا نام لکھیں اور بتائیں کہ آپ کو کاریگر چاہیے یا کام۔';
 
   @override
   String get authNameLabel => 'پورا نام';
@@ -172,11 +216,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get authRoleCustomerDesc =>
-      'گھریلو کاموں کے لیے قابل اعتماد پلمبر، الیکٹریشن اور ٹیکنیشن تلاش کریں';
+      'کام پوسٹ کریں اور مقامی کاریگروں کی پیشکشوں کا موازنہ کریں۔';
 
   @override
   String get authRoleWorkerDesc =>
-      'اپنی خدمات پیش کریں، کام پر بولی لگائیں اور آمدنی حاصل کریں';
+      'قریبی کام تلاش کریں اور گاہکوں کو اپنی قیمت بتائیں۔';
 
   @override
   String get navHome => 'ہوم';
@@ -218,17 +262,17 @@ class AppLocalizationsUr extends AppLocalizations {
   String get statusDisputed => 'تنازعہ زیر غور';
 
   @override
-  String get homePostJobBannerTitle => 'کیا آپ کو کسی کام کی ضرورت ہے؟';
+  String get homePostJobBannerTitle => 'گھر میں کیا کام کروانا ہے؟';
 
   @override
   String get homePostJobBannerSubtitle =>
-      'صرف 2 منٹ میں اپنا کام پوسٹ کریں اور تصدیق شدہ ماہرین سے قیمت کی پیشکش حاصل کریں';
+      'کام کی تفصیل بتائیں، مقامی پیشکشیں دیکھیں اور کاریگر منتخب کریں۔';
 
   @override
   String get homePostJobBtn => 'کام پوسٹ کریں';
 
   @override
-  String get homeCategories => 'مقبول خدمات';
+  String get homeCategories => 'خدمت منتخب کریں';
 
   @override
   String get homeRecentJobs => 'آپ کے حالیہ کام';
@@ -243,7 +287,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get jobTitleLabel => 'آپ کو کس کام میں مدد درکار ہے؟';
 
   @override
-  String get jobTitleHint => 'مثال: کچن کا پانی کا نلکا ٹھیک کرنا ہے';
+  String get jobTitleHint => 'مثلاً باورچی خانے کا ٹپکتا نل ٹھیک کرنا ہے';
 
   @override
   String get jobCategoryLabel => 'سروس کی قسم';
@@ -279,20 +323,21 @@ class AppLocalizationsUr extends AppLocalizations {
   String get jobDescriptionLabel => 'مسئلے کی تفصیل';
 
   @override
-  String get jobDescriptionHint =>
-      'مسئلے کی تفصیل بیان کریں تاکہ کاریگر درست اندازہ لگا سکے...';
+  String get jobDescriptionHint => 'مسئلہ کیا ہے، کہاں ہے اور کب سے ہے؟';
 
   @override
   String get jobPhotosLabel => 'تصاویر (اختیاری، زیادہ سے زیادہ 5)';
 
   @override
-  String get jobPhotosHint => 'بہتر قیمت کے لیے واضح تصاویر شامل کریں';
+  String get jobPhotosHint =>
+      'مسئلے کی قریب سے تصویر اور پوری جگہ کی ایک تصویر شامل کریں۔';
 
   @override
   String get jobPostBtn => 'کام کی درخواست جمع کریں';
 
   @override
-  String get jobPostingSuccess => 'آپ کا کام کامیابی کے ساتھ پوسٹ ہو گیا!';
+  String get jobPostingSuccess =>
+      'کام پوسٹ ہو گیا۔ پیشکشوں کے لیے میرے کام دیکھیں۔';
 
   @override
   String get jobDetailTitle => 'کام کی تفصیلات';
@@ -314,20 +359,21 @@ class AppLocalizationsUr extends AppLocalizations {
   String get jobCompleteBtn => 'کام مکمل ہونے کی تصدیق کریں';
 
   @override
-  String get jobCompleteConfirmTitle => 'کام مکمل ہو گیا؟';
+  String get jobCompleteConfirmTitle => 'کیا کام مکمل ہو گیا ہے؟';
 
   @override
   String get jobCompleteConfirmMessage =>
-      'کیا کام آپ کی تسلی کے مطابق مکمل ہو چکا ہے؟';
+      'تصدیق سے پہلے کام دیکھ لیں۔ اس مرحلے پر کاریگر کو ادائیگی ہو سکتی ہے۔';
 
   @override
   String get jobRateWorkerBtn => 'کاریگر کو ریٹنگ دیں';
 
   @override
-  String get jobStartedSuccess => 'کام شروع ہو گیا! اب حالت جاری ہے۔';
+  String get jobStartedSuccess => 'کام شروع ہو گیا۔';
 
   @override
-  String get jobCompletedSuccess => 'کام مکمل ہونے کی تصدیق ہو گئی!';
+  String get jobCompletedSuccess =>
+      'کام مکمل ہوا۔ اب آپ کاریگر کو ریٹنگ دے سکتے ہیں۔';
 
   @override
   String get jobYourReviewLabel => 'آپ کی رائے';
@@ -345,7 +391,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get jobNoOffersYet =>
-      'ابھی تک کوئی پیشکش موصول نہیں ہوئی۔ تصدیق شدہ کاریگروں کو مطلع کیا جا رہا ہے۔';
+      'ابھی کوئی پیشکش نہیں۔ جواب آنے پر یہاں قیمتوں کا موازنہ کریں۔';
 
   @override
   String homeGreeting(String name) {
@@ -403,7 +449,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get offerMessageLabel => 'کسٹمر کے لیے پیغام';
 
   @override
-  String get offerMessageHint => 'اپنے تجربے یا اوزاروں کے بارے میں بتائیں...';
+  String get offerMessageHint =>
+      'بتائیں کہ قیمت میں کیا شامل ہے اور کام کب شروع کر سکتے ہیں۔';
 
   @override
   String offerBidFeeNotice(String fee) {
@@ -445,7 +492,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get offerStatusWithdrawn => 'واپس لی گئی';
 
   @override
-  String get offerSubmittedSuccess => 'پیشکش کامیابی سے جمع ہو گئی!';
+  String get offerSubmittedSuccess =>
+      'پیشکش بھیج دی گئی۔ جواب میری پیشکشیں میں دیکھیں۔';
 
   @override
   String get offerAcceptedSuccess =>
@@ -461,7 +509,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get offerSortRating => 'بہترین ریٹنگ';
 
   @override
-  String get offerEmptyMine => 'آپ نے ابھی تک کوئی پیشکش نہیں بھیجی۔';
+  String get offerEmptyMine =>
+      'کام کی فہرست سے قیمت بھیجیں۔ آپ کی پیشکش یہاں نظر آئے گی۔';
 
   @override
   String get offerDetailTitle => 'پیشکش کی تفصیلات';
@@ -492,7 +541,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get workerVerificationPending =>
-      'آپ کی دستاویزات جمع ہوگئی ہیں اور جانچ جاری ہے۔ منظوری کے بعد فعال کام دستیاب ہوں گے۔';
+      'آپ کے کاغذات زیرِ جائزہ ہیں۔ منظوری کے بعد آپ کے منتخب علاقوں کے کام دکھائی دیں گے۔';
 
   @override
   String workerVerificationRejected(String reason) {
@@ -501,7 +550,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get workerVerificationPrompt =>
-      'درست 13 ہندسوں والا شناختی کارڈ نمبر درج کریں اور جانچ کے لیے کارڈ کے دونوں رخ اور کاروبار کی تصویر اپ لوڈ کریں۔';
+      'شناختی کارڈ کے ۱۳ ہندسے لکھیں۔ دونوں طرف کی واضح تصاویر اور کاروبار کی تصویر شامل کریں۔';
 
   @override
   String get workerVerificationSubmitted =>
@@ -545,7 +594,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get workerProfilePhoto => 'پروفائل تصویر';
 
   @override
-  String get workerBusinessPhoto => 'کاروبار / دکان کی تصویر';
+  String get workerBusinessPhoto => 'کاروبار کی تصویر (سب کو نظر آئے گی)';
 
   @override
   String get workerCategoriesLabel => 'آپ کی خدمات کی اقسام';
@@ -557,18 +606,18 @@ class AppLocalizationsUr extends AppLocalizations {
   String get workerAvailableToggle => 'نئے کاموں کے لیے دستیاب';
 
   @override
-  String get workerProfileSaved => 'پروفائل محفوظ ہوگئی۔';
+  String get workerProfileSaved => 'پروفائل اپ ڈیٹ ہو گیا۔';
 
   @override
-  String get workerFeedLockedTitle => 'تصدیق درکار ہے';
+  String get workerFeedLockedTitle => 'پیشکش بھیجنے کی تیاری کریں';
 
   @override
   String get workerFeedLockedSubtitle =>
-      'فعال کام دیکھنے کے لیے پروفائل مکمل کرکے مطلوبہ تصاویر جمع کریں۔';
+      'شناختی کارڈ اور کاروبار کی تصویر جمع کرائیں۔ منظوری کے بعد پیشکش بھیج سکیں گے۔';
 
   @override
   String get workerFeedEmpty =>
-      'اس وقت آپ کے منتخب علاقوں میں کوئی کھلا کام موجود نہیں ہے۔';
+      'فی الحال کوئی کام نہیں ملا۔ دوسری خدمت یا علاقہ منتخب کریں۔';
 
   @override
   String get workerFilterAll => 'سب';
@@ -605,11 +654,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get walletTransactions => 'لین دین کی تاریخ';
 
   @override
-  String get walletNoTransactions => 'ابھی تک کوئی لین دین نہیں ہوا۔';
+  String get walletNoTransactions => 'یہاں ٹاپ اپ اور پیشکش کی فیس نظر آئے گی۔';
 
   @override
   String get walletTopUpHint =>
-      'بینک ٹرانسفر یا راست کے ذریعے کریڈٹ شامل کریں۔';
+      'پیشکش کے لیے بینک ٹرانسفر یا راست سے کریڈٹ شامل کریں۔';
 
   @override
   String get walletAddCredits => 'والیٹ میں رقم شامل کریں';
@@ -619,7 +668,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get walletTopUpInstructions =>
-      'رقم کاسب اکاؤنٹ میں منتقل کریں، پھر ٹرانزیکشن آئی ڈی اور رسید ایڈمن کی منظوری کے لیے جمع کریں۔ منظور شدہ رقم پہلے منفی بیلنس کم کرے گی؛ باقی رقم والیٹ کریڈٹ بن جائے گی۔';
+      'رقم ایک بار بھیجیں۔ تصدیق کے لیے رسید اپ لوڈ کریں اور ٹرانزیکشن آئی ڈی درج کریں۔';
 
   @override
   String get walletTopUpAccount => 'بینک یا راست اکاؤنٹ';
@@ -650,7 +699,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get walletTopUpSubmitted =>
-      'والیٹ میں رقم شامل کرنے کی درخواست جانچ کے لیے جمع ہوگئی۔';
+      'رسید جمع ہو گئی۔ منظوری کے بعد بیلنس اپ ڈیٹ ہو گا۔';
 
   @override
   String get walletTopUpNoAccounts =>
@@ -681,7 +730,7 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get paymentTitle => 'کاریگر کو ادائیگی کریں';
+  String get paymentTitle => 'کام کی ادائیگی';
 
   @override
   String get paymentPayWorkerBtn => 'ادائیگی کا طریقہ منتخب کریں';
@@ -696,11 +745,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get paymentWorkerPayoutLabel => 'فیس کے بعد کاریگر کو ادائیگی';
 
   @override
-  String get paymentChooseMethod => 'ادائیگی کا طریقہ منتخب کریں';
+  String get paymentChooseMethod => 'آپ ادائیگی کیسے کرنا چاہتے ہیں؟';
 
   @override
   String get paymentSecureNote =>
-      'ڈیجیٹل ادائیگی محفوظ رکھی جائے گی اور کام مکمل ہونے کی تصدیق کے بعد کاریگر کو جاری ہوگی۔';
+      'ڈیجیٹل ادائیگی میں کام دیکھنے کے بعد ہی تکمیل کی تصدیق کریں۔ اس سے رقم کاریگر کو مل جائے گی۔';
 
   @override
   String get paymentMobileLabel => 'والٹ موبائل نمبر';
@@ -759,7 +808,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get paymentWaiting =>
-      'ادائیگی جاری ہے۔ ادائیگی مکمل کرنے کے بعد حالت تازہ کریں۔';
+      'ادائیگی پر کارروائی ہو رہی ہے۔ صورتحال دیکھنے کے لیے ریفریش کریں۔';
 
   @override
   String get paymentSecured =>
@@ -783,7 +832,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get paymentAwaitingVerification =>
-      'منتقلی کا ثبوت جمع ہوگیا، تصدیق کا انتظار ہے۔';
+      'رسید مل گئی۔ دوبارہ ادائیگی سے پہلے تصدیق کا انتظار کریں۔';
 
   @override
   String get paymentAwaitingApproval => 'والٹ ادائیگی کی منظوری کا انتظار ہے۔';
@@ -814,10 +863,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get reviewCommentLabel => 'تبصرہ لکھیں (اختیاری)';
 
   @override
-  String get reviewCommentHint => 'کیا کاریگر وقت کا پابند اور ماہر تھا؟';
+  String get reviewCommentHint =>
+      'کام، وقت یا بات چیت کے بارے میں اپنا تجربہ بتائیں۔';
 
   @override
-  String get reviewSubmitSuccess => 'شکریہ! آپ کی ریٹنگ درج کر لی گئی ہے۔';
+  String get reviewSubmitSuccess =>
+      'رائے شائع ہو گئی۔ دوسروں کی رہنمائی کا شکریہ۔';
 
   @override
   String get profileLanguage => 'زبان (Language)';
@@ -838,14 +889,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String get profileLogout => 'لاگ آؤٹ';
 
   @override
-  String get profileLogoutConfirm => 'کیا آپ واقعی لاگ آؤٹ کرنا چاہتے ہیں؟';
+  String get profileLogoutConfirm => 'اس ڈیوائس پر کاسب سے سائن آؤٹ کریں؟';
 
   @override
   String get errorGeneric => 'کوئی مسئلہ پیش آ گیا۔ براہ کرم دوبارہ کوشش کریں۔';
 
   @override
   String get errorNetwork =>
-      'انٹرنیٹ کنکشن موجود نہیں ہے۔ اپنے نیٹ ورک کو چیک کریں۔';
+      'کاسب سے رابطہ نہیں ہو سکا۔ کنکشن چیک کریں اور دوبارہ کوشش کریں۔';
 
   @override
   String get errorInsufficientCredits =>

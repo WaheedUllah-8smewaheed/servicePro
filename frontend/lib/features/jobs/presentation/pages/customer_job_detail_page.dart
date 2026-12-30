@@ -17,7 +17,7 @@ import 'package:mobile/core/widgets/loading_view.dart';
 import 'package:mobile/core/widgets/responsive_layout.dart';
 import 'package:mobile/core/widgets/rating_stars.dart';
 import 'package:mobile/core/widgets/section_header.dart';
-import 'package:mobile/core/widgets/status_chip.dart';
+import 'package:mobile/features/jobs/presentation/widgets/job_heading.dart';
 import 'package:mobile/features/jobs/domain/entities/job_entity.dart';
 import 'package:mobile/features/jobs/presentation/providers/jobs_providers.dart';
 import 'package:mobile/features/jobs/presentation/widgets/job_image_gallery.dart';
@@ -214,7 +214,6 @@ class _CustomerJobDetailPageState extends ConsumerState<CustomerJobDetailPage> {
     final offersAsync = ref.watch(jobOffersProvider(widget.jobId));
     final jobActionsState = ref.watch(jobActionsControllerProvider);
     final offerActionsState = ref.watch(offerActionsControllerProvider);
-    final langCode = Localizations.localeOf(context).languageCode;
 
     return Scaffold(
       appBar: AppBar(
@@ -232,341 +231,325 @@ class _CustomerJobDetailPageState extends ConsumerState<CustomerJobDetailPage> {
       ),
       body: AmbientBackdrop(
         child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSpacing.maxWebWidth),
-          child: jobAsync.when(
-            loading: () => const LoadingView(),
-            error: (err, _) => ErrorView(
-              message: err is Failure ? err.message : err.toString(),
-              onRetry: () => ref.invalidate(jobDetailProvider(widget.jobId)),
-            ),
-            data: (job) => RefreshIndicator(
-              onRefresh: () async {
-                ref.invalidate(jobDetailProvider(widget.jobId));
-                ref.invalidate(jobOffersProvider(widget.jobId));
-              },
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isSplit = constraints.maxWidth >= 920;
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppSpacing.maxWebWidth),
+            child: jobAsync.when(
+              loading: () => const LoadingView(),
+              error: (err, _) => ErrorView(
+                message: err is Failure ? err.message : err.toString(),
+                onRetry: () => ref.invalidate(jobDetailProvider(widget.jobId)),
+              ),
+              data: (job) => RefreshIndicator(
+                onRefresh: () async {
+                  ref.invalidate(jobDetailProvider(widget.jobId));
+                  ref.invalidate(jobOffersProvider(widget.jobId));
+                },
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isSplit = constraints.maxWidth >= 920;
 
-                  final jobDetailsAndActions = Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      AppCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    final jobDetailsAndActions = Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AppCard(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              JobHeading(job: job),
+                              const SizedBox(height: AppSpacing.md),
+                              _DetailRow(
+                                icon: Icons.location_on_outlined,
+                                label: context.l10n.jobAreaLabel,
+                                value:
+                                    '${job.addressText} (${job.area.displayLabel})',
+                              ),
+                              if (job.preferredTime.isNotEmpty) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                _DetailRow(
+                                  icon: Icons.schedule_outlined,
+                                  label: context.l10n.jobPreferredTimeLabel,
+                                  value: job.preferredTime,
+                                ),
+                              ],
+                              if (job.budgetMin != null ||
+                                  job.budgetMax != null) ...[
+                                const SizedBox(height: AppSpacing.sm),
+                                _DetailRow(
+                                  icon: Icons.payments_outlined,
+                                  label: context.l10n.offerPriceLabel,
+                                  value: [
+                                    if (job.budgetMin != null)
+                                      Formatters.pkr(job.budgetMin),
+                                    if (job.budgetMax != null)
+                                      Formatters.pkr(job.budgetMax),
+                                  ].join(' - '),
+                                ),
+                              ],
+                              const SizedBox(height: AppSpacing.md),
+                              Divider(
+                                  color: context.colorScheme.outlineVariant),
+                              const SizedBox(height: AppSpacing.md),
+                              Text(
+                                context.l10n.jobDescriptionLabel,
+                                style: AppTextStyles.labelLarge.copyWith(
+                                  color: context.colorScheme.onSurface,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                job.description,
+                                style: AppTextStyles.bodyMedium.copyWith(
+                                  color: context.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              if (job.images.isNotEmpty) ...[
+                                const SizedBox(height: AppSpacing.lg),
+                                JobImageGallery(images: job.images),
+                              ],
+                            ],
+                          ),
+                        ),
+                        if (job.acceptedWorker != null &&
+                            job.acceptedWorker!.phone != null &&
+                            job.acceptedWorker!.phone!.isNotEmpty) ...[
+                          const SizedBox(height: AppSpacing.lg),
+                          AppButton(
+                            text:
+                                '${context.l10n.jobContactWorker}: ${job.acceptedWorker!.name} (${Formatters.phone(job.acceptedWorker!.phone!)})',
+                            variant: AppButtonVariant.outline,
+                            icon: const Icon(Icons.phone_outlined,
+                                size: AppIconSizes.md),
+                            onPressed: () =>
+                                _callPhone(job.acceptedWorker!.phone!),
+                          ),
+                        ],
+                        if (job.acceptedWorker != null &&
+                            (job.status == JobStatus.accepted ||
+                                job.status == JobStatus.inProgress ||
+                                job.status == JobStatus.completed)) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          AppButton(
+                            text: job.status == JobStatus.accepted
+                                ? context.l10n.paymentPayWorkerBtn
+                                : context.l10n.paymentStatusTitle,
+                            variant: AppButtonVariant.secondary,
+                            icon: const Icon(Icons.payments_outlined,
+                                size: AppIconSizes.md),
+                            onPressed: () => context.push(
+                              '/customer/jobs/${job.id}/payment',
+                            ),
+                          ),
+                        ],
+                        if (job.status == JobStatus.inProgress) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          AppButton(
+                            text: context.l10n.jobCompleteBtn,
+                            variant: AppButtonVariant.secondary,
+                            isLoading: jobActionsState.isLoading,
+                            icon: const Icon(Icons.check_circle_outline,
+                                size: AppIconSizes.md),
+                            onPressed: () => _confirmComplete(context),
+                          ),
+                        ],
+                        if (job.status == JobStatus.completed) ...[
+                          const SizedBox(height: AppSpacing.lg),
+                          if (job.review == null)
+                            AppButton(
+                              text: context.l10n.jobRateWorkerBtn,
+                              variant: AppButtonVariant.secondary,
+                              icon: const Icon(Icons.star_outline_rounded,
+                                  size: AppIconSizes.md),
+                              onPressed: () => _openRateWorkerSheet(
+                                context,
+                                job.acceptedWorker?.workerId,
+                              ),
+                            )
+                          else
+                            AppCard(
+                              borderColor: context.statusColors.ratingStar
+                                  .withValues(alpha: 0.4),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        context.l10n.jobYourReviewLabel,
+                                        style:
+                                            AppTextStyles.titleSmall.copyWith(
+                                          color: context.colorScheme.onSurface,
+                                        ),
+                                      ),
+                                      RatingStars(
+                                        rating: job.review!.rating.toDouble(),
+                                        size: AppIconSizes.md,
+                                      ),
+                                    ],
+                                  ),
+                                  if (job.review!.comment.isNotEmpty) ...[
+                                    const SizedBox(height: AppSpacing.xs),
+                                    Text(
+                                      job.review!.comment,
+                                      style: AppTextStyles.bodyMedium.copyWith(
+                                        color: context
+                                            .colorScheme.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                        ],
+                        if (job.canBeCancelled) ...[
+                          const SizedBox(height: AppSpacing.lg),
+                          AppButton(
+                            text: context.l10n.jobCancelBtn,
+                            variant: AppButtonVariant.outline,
+                            isLoading: jobActionsState.isLoading,
+                            onPressed: () => _confirmCancel(context),
+                          ),
+                        ],
+                      ],
+                    );
+
+                    final offersSection = Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SectionHeader(
+                          title: context.l10n.jobOffersCount(job.offersCount),
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        offersAsync.when(
+                          loading: () => const Padding(
+                            padding:
+                                EdgeInsets.symmetric(vertical: AppSpacing.lg),
+                            child: LoadingView(),
+                          ),
+                          error: (err, _) => ErrorView(
+                            message:
+                                err is Failure ? err.message : err.toString(),
+                            onRetry: () =>
+                                ref.invalidate(jobOffersProvider(widget.jobId)),
+                          ),
+                          data: (offers) {
+                            if (offers.isEmpty) {
+                              return AppCard(
+                                child: EmptyState(
+                                  title: context.l10n.jobNoOffersYet,
+                                  icon: Icons.local_offer_outlined,
+                                ),
+                              );
+                            }
+
+                            final sorted = List<OfferEntity>.from(offers);
+                            if (_sortBy == _OfferSort.price) {
+                              sorted.sort((a, b) => a.price.compareTo(b.price));
+                            } else {
+                              sorted.sort(
+                                (a, b) => b.workerRatingAvg
+                                    .compareTo(a.workerRatingAvg),
+                              );
+                            }
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Expanded(
-                                  child: Text(
-                                    job.title,
-                                    style:
-                                        AppTextStyles.headlineMedium.copyWith(
-                                      color: context.colorScheme.onSurface,
+                                if (sorted.length > 1) ...[
+                                  Wrap(
+                                    spacing: AppSpacing.sm,
+                                    children: [
+                                      ChoiceChip(
+                                        label:
+                                            Text(context.l10n.offerSortPrice),
+                                        selected: _sortBy == _OfferSort.price,
+                                        onSelected: (_) => setState(
+                                          () => _sortBy = _OfferSort.price,
+                                        ),
+                                      ),
+                                      ChoiceChip(
+                                        label:
+                                            Text(context.l10n.offerSortRating),
+                                        selected: _sortBy == _OfferSort.rating,
+                                        onSelected: (_) => setState(
+                                          () => _sortBy = _OfferSort.rating,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpacing.md),
+                                ],
+                                ...sorted.map(
+                                  (offer) => Padding(
+                                    padding: const EdgeInsets.only(
+                                        bottom: AppSpacing.md),
+                                    child: OfferCard(
+                                      offer: offer,
+                                      canAccept: job.isOpenForOffers,
+                                      isAcceptLoading:
+                                          offerActionsState.isLoading,
+                                      onTap: () => _openOfferDetailSheet(
+                                        context,
+                                        offer,
+                                        canAccept: job.isOpenForOffers,
+                                      ),
+                                      onAccept: () =>
+                                          _confirmAcceptOffer(context, offer),
+                                      onCallWorker: offer.workerPhone != null
+                                          ? () => _callPhone(offer.workerPhone!)
+                                          : null,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: AppSpacing.sm),
-                                StatusChip(status: job.status.apiValue),
                               ],
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            _DetailRow(
-                              icon: Icons.handyman_outlined,
-                              label: context.l10n.jobCategoryLabel,
-                              value: job.category.localizedName(langCode),
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            _DetailRow(
-                              icon: Icons.location_on_outlined,
-                              label: context.l10n.jobAreaLabel,
-                              value:
-                                  '${job.addressText} (${job.area.displayLabel})',
-                            ),
-                            if (job.preferredTime.isNotEmpty) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              _DetailRow(
-                                icon: Icons.schedule_outlined,
-                                label: context.l10n.jobPreferredTimeLabel,
-                                value: job.preferredTime,
-                              ),
-                            ],
-                            if (job.budgetMin != null ||
-                                job.budgetMax != null) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              _DetailRow(
-                                icon: Icons.payments_outlined,
-                                label: context.l10n.offerPriceLabel,
-                                value: [
-                                  if (job.budgetMin != null)
-                                    Formatters.pkr(job.budgetMin),
-                                  if (job.budgetMax != null)
-                                    Formatters.pkr(job.budgetMax),
-                                ].join(' - '),
-                              ),
-                            ],
-                            const SizedBox(height: AppSpacing.md),
-                            Divider(color: context.colorScheme.outlineVariant),
-                            const SizedBox(height: AppSpacing.md),
-                            Text(
-                              context.l10n.jobDescriptionLabel,
-                              style: AppTextStyles.labelLarge.copyWith(
-                                color: context.colorScheme.onSurface,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              job.description,
-                              style: AppTextStyles.bodyMedium.copyWith(
-                                color: context.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                            if (job.images.isNotEmpty) ...[
-                              const SizedBox(height: AppSpacing.lg),
-                              JobImageGallery(images: job.images),
-                            ],
-                          ],
-                        ),
-                      ),
-                      if (job.acceptedWorker != null &&
-                          job.acceptedWorker!.phone != null &&
-                          job.acceptedWorker!.phone!.isNotEmpty) ...[
-                        const SizedBox(height: AppSpacing.lg),
-                        AppButton(
-                          text:
-                              '${context.l10n.jobContactWorker}: ${job.acceptedWorker!.name} (${Formatters.phone(job.acceptedWorker!.phone!)})',
-                          variant: AppButtonVariant.outline,
-                          icon: const Icon(Icons.phone_outlined,
-                              size: AppIconSizes.md),
-                          onPressed: () =>
-                              _callPhone(job.acceptedWorker!.phone!),
+                            );
+                          },
                         ),
                       ],
-                      if (job.acceptedWorker != null &&
-                          (job.status == JobStatus.accepted ||
-                              job.status == JobStatus.inProgress ||
-                              job.status == JobStatus.completed)) ...[
-                        const SizedBox(height: AppSpacing.md),
-                        AppButton(
-                          text: job.status == JobStatus.accepted
-                              ? context.l10n.paymentPayWorkerBtn
-                              : context.l10n.paymentStatusTitle,
-                          variant: AppButtonVariant.secondary,
-                          icon: const Icon(Icons.payments_outlined,
-                              size: AppIconSizes.md),
-                          onPressed: () => context.push(
-                            '/customer/jobs/${job.id}/payment',
-                          ),
-                        ),
-                      ],
-                      if (job.status == JobStatus.inProgress) ...[
-                        const SizedBox(height: AppSpacing.md),
-                        AppButton(
-                          text: context.l10n.jobCompleteBtn,
-                          variant: AppButtonVariant.secondary,
-                          isLoading: jobActionsState.isLoading,
-                          icon: const Icon(Icons.check_circle_outline,
-                              size: AppIconSizes.md),
-                          onPressed: () => _confirmComplete(context),
-                        ),
-                      ],
-                      if (job.status == JobStatus.completed) ...[
-                        const SizedBox(height: AppSpacing.lg),
-                        if (job.review == null)
-                          AppButton(
-                            text: context.l10n.jobRateWorkerBtn,
-                            variant: AppButtonVariant.secondary,
-                            icon: const Icon(Icons.star_outline_rounded,
-                                size: AppIconSizes.md),
-                            onPressed: () => _openRateWorkerSheet(
-                              context,
-                              job.acceptedWorker?.workerId,
-                            ),
-                          )
-                        else
-                          AppCard(
-                            borderColor: context.statusColors.ratingStar
-                                .withValues(alpha: 0.4),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      context.l10n.jobYourReviewLabel,
-                                      style: AppTextStyles.titleSmall.copyWith(
-                                        color: context.colorScheme.onSurface,
-                                      ),
+                    );
+
+                    return ListView(
+                      padding: context.pagePadding,
+                      children: isSplit
+                          ? [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    flex: 5,
+                                    child: FadeSlideIn(
+                                      index: 0,
+                                      child: jobDetailsAndActions,
                                     ),
-                                    RatingStars(
-                                      rating: job.review!.rating.toDouble(),
-                                      size: AppIconSizes.md,
-                                    ),
-                                  ],
-                                ),
-                                if (job.review!.comment.isNotEmpty) ...[
-                                  const SizedBox(height: AppSpacing.xs),
-                                  Text(
-                                    job.review!.comment,
-                                    style: AppTextStyles.bodyMedium.copyWith(
-                                      color:
-                                          context.colorScheme.onSurfaceVariant,
+                                  ),
+                                  const SizedBox(width: AppSpacing.xl),
+                                  Expanded(
+                                    flex: 7,
+                                    child: FadeSlideIn(
+                                      index: 1,
+                                      child: offersSection,
                                     ),
                                   ),
                                 ],
-                              ],
-                            ),
-                          ),
-                      ],
-                      if (job.canBeCancelled) ...[
-                        const SizedBox(height: AppSpacing.lg),
-                        AppButton(
-                          text: context.l10n.jobCancelBtn,
-                          variant: AppButtonVariant.outline,
-                          isLoading: jobActionsState.isLoading,
-                          onPressed: () => _confirmCancel(context),
-                        ),
-                      ],
-                    ],
-                  );
-
-                  final offersSection = Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SectionHeader(
-                        title: context.l10n.jobOffersCount(job.offersCount),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
-                      offersAsync.when(
-                        loading: () => const Padding(
-                          padding:
-                              EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                          child: LoadingView(),
-                        ),
-                        error: (err, _) => ErrorView(
-                          message:
-                              err is Failure ? err.message : err.toString(),
-                          onRetry: () =>
-                              ref.invalidate(jobOffersProvider(widget.jobId)),
-                        ),
-                        data: (offers) {
-                          if (offers.isEmpty) {
-                            return AppCard(
-                              child: EmptyState(
-                                title: context.l10n.jobNoOffersYet,
-                                icon: Icons.local_offer_outlined,
                               ),
-                            );
-                          }
-
-                          final sorted = List<OfferEntity>.from(offers);
-                          if (_sortBy == _OfferSort.price) {
-                            sorted.sort((a, b) => a.price.compareTo(b.price));
-                          } else {
-                            sorted.sort(
-                              (a, b) => b.workerRatingAvg
-                                  .compareTo(a.workerRatingAvg),
-                            );
-                          }
-
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (sorted.length > 1) ...[
-                                Wrap(
-                                  spacing: AppSpacing.sm,
-                                  children: [
-                                    ChoiceChip(
-                                      label: Text(context.l10n.offerSortPrice),
-                                      selected: _sortBy == _OfferSort.price,
-                                      onSelected: (_) => setState(
-                                        () => _sortBy = _OfferSort.price,
-                                      ),
-                                    ),
-                                    ChoiceChip(
-                                      label: Text(context.l10n.offerSortRating),
-                                      selected: _sortBy == _OfferSort.rating,
-                                      onSelected: (_) => setState(
-                                        () => _sortBy = _OfferSort.rating,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-                              ],
-                              ...sorted.map(
-                                (offer) => Padding(
-                                  padding: const EdgeInsets.only(
-                                      bottom: AppSpacing.md),
-                                  child: OfferCard(
-                                    offer: offer,
-                                    canAccept: job.isOpenForOffers,
-                                    isAcceptLoading:
-                                        offerActionsState.isLoading,
-                                    onTap: () => _openOfferDetailSheet(
-                                      context,
-                                      offer,
-                                      canAccept: job.isOpenForOffers,
-                                    ),
-                                    onAccept: () =>
-                                        _confirmAcceptOffer(context, offer),
-                                    onCallWorker: offer.workerPhone != null
-                                        ? () => _callPhone(offer.workerPhone!)
-                                        : null,
-                                  ),
-                                ),
-                              ),
+                              const SizedBox(height: AppSpacing.xxl),
+                            ]
+                          : [
+                              FadeSlideIn(
+                                  index: 0, child: jobDetailsAndActions),
+                              const SizedBox(height: AppSpacing.xl),
+                              FadeSlideIn(index: 1, child: offersSection),
+                              const SizedBox(height: AppSpacing.xxl),
                             ],
-                          );
-                        },
-                      ),
-                    ],
-                  );
-
-                  return ListView(
-                    padding: context.pagePadding,
-                    children: isSplit
-                        ? [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(
-                                  flex: 5,
-                                  child: FadeSlideIn(
-                                    index: 0,
-                                    child: jobDetailsAndActions,
-                                  ),
-                                ),
-                                const SizedBox(width: AppSpacing.xl),
-                                Expanded(
-                                  flex: 7,
-                                  child: FadeSlideIn(
-                                    index: 1,
-                                    child: offersSection,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpacing.xxl),
-                          ]
-                        : [
-                            FadeSlideIn(index: 0, child: jobDetailsAndActions),
-                            const SizedBox(height: AppSpacing.xl),
-                            FadeSlideIn(index: 1, child: offersSection),
-                            const SizedBox(height: AppSpacing.xxl),
-                          ],
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
           ),
         ),
-      ),
       ),
     );
   }

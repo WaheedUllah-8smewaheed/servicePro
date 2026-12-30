@@ -63,7 +63,7 @@ class AdaptiveDestination {
 /// Adaptive navigation shell:
 /// - `< 640px`: BottomNavigationBar (mobile UX)
 /// - `640px..1023px`: Compact NavigationRail on the start edge (tablet UX)
-/// - `>= 1024px`: Branded persistent sidebar with icons & labels (web/desktop UX)
+/// - `>= 1024px`: Horizontal brand and destination bar
 class AdaptiveNavigationShell extends StatelessWidget {
   const AdaptiveNavigationShell({
     super.key,
@@ -201,147 +201,88 @@ class AdaptiveNavigationShell extends StatelessWidget {
       );
     }
 
-    // Desktop / Web persistent sidebar
-    final appColors = context.appColors;
+    final scheme = context.colorScheme;
     return Scaffold(
-      body: Row(
-        children: [
-          Container(
-            width: 248,
-            decoration: BoxDecoration(
-              color: context.colorScheme.surface,
-              border: BorderDirectional(
-                end: BorderSide(color: appColors.border),
-              ),
-            ),
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Brand Header
+      body: Column(children: [
+        Material(
+          color: scheme.surface,
+          child: SafeArea(
+              bottom: false,
+              child: Center(
+                  child: ConstrainedBox(
+                constraints:
+                    const BoxConstraints(maxWidth: AppSpacing.maxWebWidth),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xxl, vertical: AppSpacing.md),
+                  child: Row(children: [
                     Container(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        gradient: appColors.heroGradient,
-                        borderRadius: AppRadius.roundedXl,
-                        boxShadow: appColors.primaryGlow,
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              gradient: appColors.glassGradient,
-                              borderRadius: AppRadius.roundedMd,
-                              border: Border.all(color: appColors.glassBorder),
-                            ),
-                            child: Icon(
-                              Icons.home_repair_service_rounded,
-                              color: context.colorScheme.onPrimary,
-                              size: AppIconSizes.md,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  context.l10n.appName,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.titleMedium.copyWith(
-                                    color: context.colorScheme.onPrimary,
-                                  ),
-                                ),
-                                Text(
-                                  roleLabel,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTextStyles.labelSmall.copyWith(
-                                    color: context.colorScheme.onPrimary
-                                        .withValues(alpha: 0.85),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                            gradient: context.appColors.primaryGradient,
+                            borderRadius: AppRadius.roundedLg),
+                        child: Icon(Icons.home_repair_service_rounded,
+                            color: scheme.onPrimary)),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(context.l10n.appName,
+                        style: AppTextStyles.headlineLarge
+                            .copyWith(color: scheme.onSurface)),
+                    const SizedBox(width: AppSpacing.xxl),
                     Expanded(
-                      child: ListView.separated(
-                        itemCount: destinations.length,
-                        separatorBuilder: (_, __) =>
-                            const SizedBox(height: AppSpacing.xs),
-                        itemBuilder: (context, index) {
-                          final item = destinations[index];
-                          final selected = index == currentIndex;
-                          return Material(
-                            color: context.colorScheme.surface.withValues(
-                              alpha: 0,
-                            ),
-                            child: InkWell(
-                              borderRadius: AppRadius.roundedLg,
-                              onTap: () => onTap(index),
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.md,
-                                  vertical: AppSpacing.md,
-                                ),
-                                decoration: BoxDecoration(
-                                  gradient: selected
-                                      ? appColors.primaryGradient
-                                      : null,
-                                  borderRadius: AppRadius.roundedLg,
-                                  boxShadow:
-                                      selected ? appColors.primaryGlow : null,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      selected ? item.activeIcon : item.icon,
-                                      size: AppIconSizes.md,
-                                      color: selected
-                                          ? context.colorScheme.onPrimary
-                                          : context
-                                              .colorScheme.onSurfaceVariant,
-                                    ),
-                                    const SizedBox(width: AppSpacing.md),
-                                    Expanded(
-                                      child: Text(
-                                        item.label,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style:
-                                            AppTextStyles.labelLarge.copyWith(
-                                          color: selected
-                                              ? context.colorScheme.onPrimary
-                                              : context.colorScheme.onSurface,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+                        child: SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children:
+                                  List.generate(destinations.length, (index) {
+                                final item = destinations[index];
+                                final selected = index == currentIndex;
+                                return Semantics(
+                                  selected: selected,
+                                  child: Padding(
+                                      padding: const EdgeInsetsDirectional.only(
+                                          end: AppSpacing.xs),
+                                      child: TextButton.icon(
+                                          onPressed: () => onTap(index),
+                                          style: TextButton.styleFrom(
+                                            minimumSize: const Size(0, 46),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: AppSpacing.lg),
+                                            backgroundColor: selected
+                                                ? scheme.primaryContainer
+                                                : null,
+                                            foregroundColor: selected
+                                                ? scheme.onPrimaryContainer
+                                                : scheme.onSurfaceVariant,
+                                          ),
+                                          icon: Icon(
+                                              selected
+                                                  ? item.activeIcon
+                                                  : item.icon,
+                                              size: 19),
+                                          label: Text(item.label,
+                                              style:
+                                                  AppTextStyles.labelLarge))),
+                                );
+                              }),
+                            ))),
+                    const SizedBox(width: AppSpacing.md),
+                    Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                            border: Border.all(color: context.appColors.border),
+                            borderRadius: AppRadius.roundedFull),
+                        child: Text(roleLabel,
+                            style: AppTextStyles.labelMedium
+                                .copyWith(color: scheme.onSurfaceVariant))),
+                  ]),
                 ),
-              ),
-            ),
-          ),
-          Expanded(child: child),
-        ],
-      ),
+              ))),
+        ),
+        Divider(height: 1, color: context.appColors.border),
+        Expanded(child: child),
+      ]),
     );
   }
 }

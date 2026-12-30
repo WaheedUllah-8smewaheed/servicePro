@@ -104,22 +104,100 @@ abstract class AppLocalizations {
   /// **'Kasib'**
   String get appName;
 
+  /// No description provided for @welcomeHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Skilled hands for every home.'**
+  String get welcomeHeadline;
+
+  /// No description provided for @welcomeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Find help nearby or put your skills to work. Agree on a price before the job starts.'**
+  String get welcomeMessage;
+
+  /// No description provided for @jobFormTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell workers what you need'**
+  String get jobFormTitle;
+
+  /// No description provided for @jobFormHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the location, timing and a clear description so workers can quote a price.'**
+  String get jobFormHint;
+
+  /// No description provided for @jobProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 4 sections complete'**
+  String jobProgress(int count);
+
+  /// No description provided for @jobPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Job preview'**
+  String get jobPreview;
+
+  /// No description provided for @jobPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a short job title'**
+  String get jobPreviewTitle;
+
+  /// No description provided for @jobPreviewLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a city and area'**
+  String get jobPreviewLocation;
+
+  /// No description provided for @jobFlexible.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible'**
+  String get jobFlexible;
+
+  /// No description provided for @jobOpenBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to offers'**
+  String get jobOpenBudget;
+
+  /// No description provided for @jobTimingBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing and budget'**
+  String get jobTimingBudget;
+
+  /// No description provided for @jobAfterPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Once you post, verified workers in your area can send you offers.'**
+  String get jobAfterPost;
+
+  /// No description provided for @workerFeedHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs that match your skills'**
+  String get workerFeedHeading;
+
   /// No description provided for @tagline.
   ///
   /// In en, this message translates to:
-  /// **'Home Services Marketplace'**
+  /// **'Local help for your home'**
   String get tagline;
 
   /// No description provided for @authEmailSignInTitle.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to Kasib'**
+  /// **'Sign in to Kasib'**
   String get authEmailSignInTitle;
 
   /// No description provided for @authLoginWithEmailSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with your email and password'**
+  /// **'Pick up where you left off with your jobs and offers.'**
   String get authLoginWithEmailSubtitle;
 
   /// No description provided for @authEmailLabel.
@@ -203,7 +281,7 @@ abstract class AppLocalizations {
   /// No description provided for @authCreateAccountSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Sign up with your email and a secure password'**
+  /// **'Choose how you’ll use Kasib, then enter your details.'**
   String get authCreateAccountSubtitle;
 
   /// No description provided for @commonContinue.
@@ -353,7 +431,7 @@ abstract class AppLocalizations {
   /// No description provided for @authVerifySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Enter the 6-digit code sent to {phone}'**
+  /// **'Enter the six-digit code for {phone}.'**
   String authVerifySubtitle(String phone);
 
   /// No description provided for @authOtpHint.
@@ -383,7 +461,7 @@ abstract class AppLocalizations {
   /// No description provided for @authRegisterSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Tell us your name and how you want to use Kasib'**
+  /// **'Tell us your name and whether you want to hire or find work.'**
   String get authRegisterSubtitle;
 
   /// No description provided for @authNameLabel.
@@ -413,13 +491,13 @@ abstract class AppLocalizations {
   /// No description provided for @authRoleCustomerDesc.
   ///
   /// In en, this message translates to:
-  /// **'Find reliable plumbers, electricians & technicians for home repairs'**
+  /// **'Post a job and compare offers from local workers.'**
   String get authRoleCustomerDesc;
 
   /// No description provided for @authRoleWorkerDesc.
   ///
   /// In en, this message translates to:
-  /// **'Provide services, bid on local jobs & earn income'**
+  /// **'Find nearby jobs and send customers your price.'**
   String get authRoleWorkerDesc;
 
   /// No description provided for @navHome.
@@ -503,31 +581,31 @@ abstract class AppLocalizations {
   /// No description provided for @homePostJobBannerTitle.
   ///
   /// In en, this message translates to:
-  /// **'Need a repair done?'**
+  /// **'What needs fixing at home?'**
   String get homePostJobBannerTitle;
 
   /// No description provided for @homePostJobBannerSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Post your job in 2 minutes and receive bids from verified local professionals'**
+  /// **'Describe the job, compare local offers and choose who to hire.'**
   String get homePostJobBannerSubtitle;
 
   /// No description provided for @homePostJobBtn.
   ///
   /// In en, this message translates to:
-  /// **'Post a Job'**
+  /// **'Post a job'**
   String get homePostJobBtn;
 
   /// No description provided for @homeCategories.
   ///
   /// In en, this message translates to:
-  /// **'Popular Services'**
+  /// **'Choose a service'**
   String get homeCategories;
 
   /// No description provided for @homeRecentJobs.
   ///
   /// In en, this message translates to:
-  /// **'Your Recent Jobs'**
+  /// **'Your recent jobs'**
   String get homeRecentJobs;
 
   /// No description provided for @homeViewAll.
@@ -551,7 +629,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobTitleHint.
   ///
   /// In en, this message translates to:
-  /// **'e.g. Fix leaking kitchen water tap'**
+  /// **'For example, fix the leaking tap in my kitchen'**
   String get jobTitleHint;
 
   /// No description provided for @jobCategoryLabel.
@@ -623,7 +701,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobDescriptionHint.
   ///
   /// In en, this message translates to:
-  /// **'Describe the issue and what tools or parts might be needed...'**
+  /// **'What’s wrong, where is it, and when did it start?'**
   String get jobDescriptionHint;
 
   /// No description provided for @jobPhotosLabel.
@@ -635,7 +713,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobPhotosHint.
   ///
   /// In en, this message translates to:
-  /// **'Add clear photos to get more accurate price offers'**
+  /// **'Show the problem up close and include a wider view of the area.'**
   String get jobPhotosHint;
 
   /// No description provided for @jobPostBtn.
@@ -647,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobPostingSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Job posted successfully!'**
+  /// **'Job posted. Check My Jobs for offers.'**
   String get jobPostingSuccess;
 
   /// No description provided for @jobDetailTitle.
@@ -689,13 +767,13 @@ abstract class AppLocalizations {
   /// No description provided for @jobCompleteConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Confirm Completion?'**
+  /// **'Is the work finished?'**
   String get jobCompleteConfirmTitle;
 
   /// No description provided for @jobCompleteConfirmMessage.
   ///
   /// In en, this message translates to:
-  /// **'Has the work been completed to your satisfaction?'**
+  /// **'Check the work before confirming. This step can release payment to the worker.'**
   String get jobCompleteConfirmMessage;
 
   /// No description provided for @jobRateWorkerBtn.
@@ -707,13 +785,13 @@ abstract class AppLocalizations {
   /// No description provided for @jobStartedSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Job started! Status is now In Progress.'**
+  /// **'Work has started.'**
   String get jobStartedSuccess;
 
   /// No description provided for @jobCompletedSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Job marked as completed!'**
+  /// **'Job complete. You can now rate the worker.'**
   String get jobCompletedSuccess;
 
   /// No description provided for @jobYourReviewLabel.
@@ -743,7 +821,7 @@ abstract class AppLocalizations {
   /// No description provided for @jobNoOffersYet.
   ///
   /// In en, this message translates to:
-  /// **'No offers received yet. Verified workers are being notified.'**
+  /// **'No offers yet. You can compare prices here when workers respond.'**
   String get jobNoOffersYet;
 
   /// No description provided for @homeGreeting.
@@ -851,7 +929,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerMessageHint.
   ///
   /// In en, this message translates to:
-  /// **'Briefly state your experience or tools you bring...'**
+  /// **'Mention what your price includes and when you can start.'**
   String get offerMessageHint;
 
   /// No description provided for @offerBidFeeNotice.
@@ -923,7 +1001,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerSubmittedSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Offer submitted successfully!'**
+  /// **'Offer sent. Track the response in My Offers.'**
   String get offerSubmittedSuccess;
 
   /// No description provided for @offerAcceptedSuccess.
@@ -953,7 +1031,7 @@ abstract class AppLocalizations {
   /// No description provided for @offerEmptyMine.
   ///
   /// In en, this message translates to:
-  /// **'You haven\'t submitted any offers yet.'**
+  /// **'Send a price from the job feed to see your offers here.'**
   String get offerEmptyMine;
 
   /// No description provided for @offerDetailTitle.
@@ -1013,7 +1091,7 @@ abstract class AppLocalizations {
   /// No description provided for @workerVerificationPending.
   ///
   /// In en, this message translates to:
-  /// **'Your documents are submitted and under review. Active jobs will unlock after approval.'**
+  /// **'Your documents are under review. Once approved, you’ll see jobs in your service areas.'**
   String get workerVerificationPending;
 
   /// No description provided for @workerVerificationRejected.
@@ -1025,7 +1103,7 @@ abstract class AppLocalizations {
   /// No description provided for @workerVerificationPrompt.
   ///
   /// In en, this message translates to:
-  /// **'Enter a valid 13-digit CNIC and upload both CNIC sides and a business photo to submit for review.'**
+  /// **'Enter your 13-digit CNIC. Add clear photos of both sides and a photo of your business.'**
   String get workerVerificationPrompt;
 
   /// No description provided for @workerVerificationSubmitted.
@@ -1109,7 +1187,7 @@ abstract class AppLocalizations {
   /// No description provided for @workerBusinessPhoto.
   ///
   /// In en, this message translates to:
-  /// **'Business / Shop Photo'**
+  /// **'Business photo (public)'**
   String get workerBusinessPhoto;
 
   /// No description provided for @workerCategoriesLabel.
@@ -1133,25 +1211,25 @@ abstract class AppLocalizations {
   /// No description provided for @workerProfileSaved.
   ///
   /// In en, this message translates to:
-  /// **'Profile saved.'**
+  /// **'Your profile is up to date.'**
   String get workerProfileSaved;
 
   /// No description provided for @workerFeedLockedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Verification required'**
+  /// **'Get ready to send offers'**
   String get workerFeedLockedTitle;
 
   /// No description provided for @workerFeedLockedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Complete your profile and submit the required photos to access active jobs.'**
+  /// **'Submit your CNIC and business photo for review. You can send offers after approval.'**
   String get workerFeedLockedSubtitle;
 
   /// No description provided for @workerFeedEmpty.
   ///
   /// In en, this message translates to:
-  /// **'No matching open jobs in your selected areas right now.'**
+  /// **'No matching jobs right now. Try another service or area.'**
   String get workerFeedEmpty;
 
   /// No description provided for @workerFilterAll.
@@ -1217,13 +1295,13 @@ abstract class AppLocalizations {
   /// No description provided for @walletNoTransactions.
   ///
   /// In en, this message translates to:
-  /// **'No transactions yet.'**
+  /// **'Top-ups and bid charges will appear here.'**
   String get walletNoTransactions;
 
   /// No description provided for @walletTopUpHint.
   ///
   /// In en, this message translates to:
-  /// **'Add credits by bank transfer or Raast.'**
+  /// **'Use bank transfer or Raast to add bidding credits.'**
   String get walletTopUpHint;
 
   /// No description provided for @walletAddCredits.
@@ -1241,7 +1319,7 @@ abstract class AppLocalizations {
   /// No description provided for @walletTopUpInstructions.
   ///
   /// In en, this message translates to:
-  /// **'Transfer the amount to a Kasib account, then submit the transaction ID and receipt for admin approval. Approved payments first clear any negative balance; remaining funds become wallet credits.'**
+  /// **'Transfer the amount once. Upload the receipt and enter the transaction ID so we can verify it.'**
   String get walletTopUpInstructions;
 
   /// No description provided for @walletTopUpAccount.
@@ -1301,7 +1379,7 @@ abstract class AppLocalizations {
   /// No description provided for @walletTopUpSubmitted.
   ///
   /// In en, this message translates to:
-  /// **'Top-up request submitted for review.'**
+  /// **'Receipt submitted. Your balance will update after approval.'**
   String get walletTopUpSubmitted;
 
   /// No description provided for @walletTopUpNoAccounts.
@@ -1355,7 +1433,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Pay the Worker'**
+  /// **'Job payment'**
   String get paymentTitle;
 
   /// No description provided for @paymentPayWorkerBtn.
@@ -1385,13 +1463,13 @@ abstract class AppLocalizations {
   /// No description provided for @paymentChooseMethod.
   ///
   /// In en, this message translates to:
-  /// **'Select how you want to pay'**
+  /// **'How would you like to pay?'**
   String get paymentChooseMethod;
 
   /// No description provided for @paymentSecureNote.
   ///
   /// In en, this message translates to:
-  /// **'Digital payments are held securely and released to the worker after you confirm the work is complete.'**
+  /// **'For digital payments, confirm completion only after you’ve checked the work. This releases the payment to the worker.'**
   String get paymentSecureNote;
 
   /// No description provided for @paymentMobileLabel.
@@ -1493,7 +1571,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentWaiting.
   ///
   /// In en, this message translates to:
-  /// **'Payment is processing. Refresh the status after completing the payment steps.'**
+  /// **'Payment is processing. Refresh to check its status.'**
   String get paymentWaiting;
 
   /// No description provided for @paymentSecured.
@@ -1535,7 +1613,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentAwaitingVerification.
   ///
   /// In en, this message translates to:
-  /// **'Transfer proof submitted and awaiting verification.'**
+  /// **'Receipt received. Wait for verification before sending another payment.'**
   String get paymentAwaitingVerification;
 
   /// No description provided for @paymentAwaitingApproval.
@@ -1583,7 +1661,7 @@ abstract class AppLocalizations {
   /// No description provided for @reviewRatingPrompt.
   ///
   /// In en, this message translates to:
-  /// **'How was your experience?'**
+  /// **'How did the worker do?'**
   String get reviewRatingPrompt;
 
   /// No description provided for @reviewCommentLabel.
@@ -1595,13 +1673,13 @@ abstract class AppLocalizations {
   /// No description provided for @reviewCommentHint.
   ///
   /// In en, this message translates to:
-  /// **'Was the worker punctual, skilled, and courteous?'**
+  /// **'What stood out about the work, timing or communication?'**
   String get reviewCommentHint;
 
   /// No description provided for @reviewSubmitSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Thank you! Your review has been submitted.'**
+  /// **'Review posted. Thanks for helping others choose.'**
   String get reviewSubmitSuccess;
 
   /// No description provided for @profileLanguage.
@@ -1643,7 +1721,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileLogoutConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Are you sure you want to log out?'**
+  /// **'Sign out of Kasib on this device?'**
   String get profileLogoutConfirm;
 
   /// No description provided for @errorGeneric.
@@ -1655,7 +1733,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorNetwork.
   ///
   /// In en, this message translates to:
-  /// **'No internet connection. Please check your network.'**
+  /// **'We couldn’t reach Kasib. Check your connection and try again.'**
   String get errorNetwork;
 
   /// No description provided for @errorInsufficientCredits.

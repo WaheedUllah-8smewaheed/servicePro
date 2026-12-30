@@ -59,7 +59,7 @@ void main() {
   }
 
   testWidgets(
-      'AdaptiveNavigationShell switches between BottomNavigationBar, NavigationRail, and Desktop Sidebar',
+      'AdaptiveNavigationShell switches between BottomNavigationBar, NavigationRail, and Desktop header',
       (tester) async {
     // Mobile (< 640) -> BottomNavigationBar
     tester.view.physicalSize = const Size(390, 844);
@@ -81,7 +81,7 @@ void main() {
     expect(find.byType(NavigationRail), findsOneWidget);
     expect(find.byType(BottomNavigationBar), findsNothing);
 
-    // Desktop / Web (1440) -> Persistent Sidebar with Role Pill & Multi-column RowGrid
+    // Desktop / Web (1440) -> Persistent header with role label & Multi-column RowGrid
     tester.view.physicalSize = const Size(1440, 900);
     await tester.pumpWidget(buildShell(width: 1440));
     await tester.pumpAndSettle();

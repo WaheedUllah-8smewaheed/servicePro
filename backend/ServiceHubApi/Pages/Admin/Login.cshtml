@@ -4,10 +4,16 @@
     ViewData["Title"] = "Staff sign-in";
     ViewData["Login"] = true;
 }
+<div class="access">
+<section class="hero">
+    <div><small>KASIB ADMIN</small><h2>Review worker profiles and payments</h2>
+    <p>Verify identities, check payment receipts and manage wallet top-ups.</p></div>
+    <partial name="_IndexArt" />
+</section>
 <section class="panel login">
     <div class="brand"><span class="mark">K</span> Kasib</div>
     <h1>Staff sign-in</h1>
-    <p>Use your existing administrator or staff account.</p>
+    <p>Enter the email or phone number linked to your staff or administrator account.</p>
     <form method="post">
         <input type="hidden" asp-for="ReturnUrl" />
         <div asp-validation-summary="All" role="alert"></div>
@@ -18,3 +24,4 @@
         <button class="primary">Sign in</button>
     </form>
 </section>
+</div>

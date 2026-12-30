@@ -27,10 +27,10 @@ class SectionHeader extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 4,
-                height: 20,
+                width: 7,
+                height: 24,
                 decoration: BoxDecoration(
-                  gradient: context.appColors.primaryGradient,
+                  gradient: context.appColors.accentGradient,
                   borderRadius: AppRadius.roundedFull,
                 ),
               ),
@@ -41,7 +41,7 @@ class SectionHeader extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppTextStyles.titleMedium.copyWith(
+                      style: AppTextStyles.headlineMedium.copyWith(
                         color: context.colorScheme.onSurface,
                         fontWeight: FontWeight.w700,
                       ),

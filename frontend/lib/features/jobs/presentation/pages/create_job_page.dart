@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:mobile/core/widgets/service_hero.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -231,12 +232,12 @@ class _CreateJobPageState extends ConsumerState<CreateJobPage> {
                                       children: [
                                         GlassPill(
                                           icon: Icons.bolt_rounded,
-                                          label:
-                                              '$_completedSteps / 4 sections filled',
+                                          label: context.l10n
+                                              .jobProgress(_completedSteps),
                                         ),
                                         const SizedBox(height: AppSpacing.md),
                                         Text(
-                                          context.l10n.homePostJobBannerTitle,
+                                          context.l10n.jobFormTitle,
                                           style: AppTextStyles.headlineLarge
                                               .copyWith(
                                             color:
@@ -245,8 +246,7 @@ class _CreateJobPageState extends ConsumerState<CreateJobPage> {
                                         ),
                                         const SizedBox(height: AppSpacing.xs),
                                         Text(
-                                          context
-                                              .l10n.homePostJobBannerSubtitle,
+                                          context.l10n.jobFormHint,
                                           style:
                                               AppTextStyles.bodyMedium.copyWith(
                                             color: context.colorScheme.onPrimary
@@ -492,13 +492,12 @@ class _CreateJobPageState extends ConsumerState<CreateJobPage> {
                               title: context.l10n.jobDescriptionLabel,
                               subtitle: context.l10n.jobTitleHint,
                               icon: Icons.edit_note_rounded,
-                              isComplete: _titleController.text
-                                      .trim()
-                                      .isNotEmpty &&
-                                  _descriptionController.text
-                                      .trim()
-                                      .isNotEmpty &&
-                                  _addressController.text.trim().isNotEmpty,
+                              isComplete:
+                                  _titleController.text.trim().isNotEmpty &&
+                                      _descriptionController.text
+                                          .trim()
+                                          .isNotEmpty &&
+                                      _addressController.text.trim().isNotEmpty,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
@@ -506,8 +505,7 @@ class _CreateJobPageState extends ConsumerState<CreateJobPage> {
                                     controller: _titleController,
                                     label: context.l10n.jobTitleLabel,
                                     hint: context.l10n.jobTitleHint,
-                                    prefixIcon:
-                                        const Icon(Icons.title_rounded),
+                                    prefixIcon: const Icon(Icons.title_rounded),
                                     enabled: !isSubmitting,
                                     validator: (v) => Validators.required(
                                       v,
@@ -534,8 +532,7 @@ class _CreateJobPageState extends ConsumerState<CreateJobPage> {
                                     controller: _addressController,
                                     label: context.l10n.jobAddressLabel,
                                     hint: context.l10n.jobAddressHint,
-                                    prefixIcon:
-                                        const Icon(Icons.home_outlined),
+                                    prefixIcon: const Icon(Icons.home_outlined),
                                     enabled: !isSubmitting,
                                     validator: (v) => Validators.required(
                                       v,
@@ -553,16 +550,13 @@ class _CreateJobPageState extends ConsumerState<CreateJobPage> {
                             index: 3,
                             child: _FormSectionCard(
                               stepNumber: '3',
-                              title:
-                                  '${context.l10n.jobPreferredTimeLabel} & Budget',
+                              title: context.l10n.jobTimingBudget,
                               subtitle: context.l10n.commonOptional,
                               icon: Icons.payments_outlined,
                               isComplete: _preferredTimeController.text
                                       .trim()
                                       .isNotEmpty ||
-                                  _budgetMinController.text
-                                      .trim()
-                                      .isNotEmpty ||
+                                  _budgetMinController.text.trim().isNotEmpty ||
                                   _budgetMaxController.text.trim().isNotEmpty,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -775,8 +769,9 @@ class _FormSectionCard extends StatelessWidget {
                       ? appColors.successGradient
                       : appColors.primaryGradient,
                   borderRadius: AppRadius.roundedMd,
-                  boxShadow:
-                      isComplete ? AppColors.successGlow : appColors.primaryGlow,
+                  boxShadow: isComplete
+                      ? AppColors.successGlow
+                      : appColors.primaryGlow,
                 ),
                 child: Center(
                   child: AnimatedSwitcher(
@@ -965,7 +960,7 @@ class _LiveJobPreviewCard extends StatelessWidget {
             ? Formatters.pkr(minVal)
             : maxVal != null
                 ? Formatters.pkr(maxVal)
-                : 'Open to offers';
+                : context.l10n.jobOpenBudget;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -975,10 +970,13 @@ class _LiveJobPreviewCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: AppSpacing.sm,
+                runSpacing: AppSpacing.sm,
                 children: [
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.auto_awesome_rounded,
@@ -987,7 +985,7 @@ class _LiveJobPreviewCard extends StatelessWidget {
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       Text(
-                        'Live Preview',
+                        context.l10n.jobPreview,
                         style: AppTextStyles.titleSmall.copyWith(
                           color: colorScheme.primary,
                           fontWeight: FontWeight.w700,
@@ -1005,7 +1003,8 @@ class _LiveJobPreviewCard extends StatelessWidget {
                       borderRadius: AppRadius.roundedFull,
                     ),
                     child: Text(
-                      category?.localizedName(langCode) ?? 'Category',
+                      category?.localizedName(langCode) ??
+                          context.l10n.jobCategorySelect,
                       style: AppTextStyles.labelSmall.copyWith(
                         color: catColor,
                         fontWeight: FontWeight.w700,
@@ -1018,22 +1017,29 @@ class _LiveJobPreviewCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  GradientIconBadge(
-                    icon: category != null
-                        ? _iconForSlug(category!.slug)
-                        : Icons.handyman_rounded,
-                    backgroundColor: catTint,
-                    iconColor: catColor,
-                    size: 48,
-                    iconSize: AppIconSizes.lg,
-                  ),
+                  SizedBox.square(
+                      dimension: 54,
+                      child: ClipRRect(
+                        borderRadius: AppRadius.roundedMd,
+                        child: TradePhoto(
+                            slug: category?.slug ?? '',
+                            fallback: GradientIconBadge(
+                              icon: category != null
+                                  ? _iconForSlug(category!.slug)
+                                  : Icons.handyman_rounded,
+                              backgroundColor: catTint,
+                              iconColor: catColor,
+                              size: 54,
+                              iconSize: AppIconSizes.lg,
+                            )),
+                      )),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title.isEmpty ? 'Your job title appears here' : title,
+                          title.isEmpty ? context.l10n.jobPreviewTitle : title,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.titleLarge.copyWith(
@@ -1046,7 +1052,7 @@ class _LiveJobPreviewCard extends StatelessWidget {
                         Text(
                           area != null
                               ? area!.displayLabel
-                              : (city ?? 'Select city & area'),
+                              : (city ?? context.l10n.jobPreviewLocation),
                           style: AppTextStyles.bodySmall.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
@@ -1079,14 +1085,16 @@ class _LiveJobPreviewCard extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               _PreviewMetaRow(
                 icon: Icons.schedule_rounded,
-                label: 'Schedule',
-                value: preferredTime.isEmpty ? 'Flexible' : preferredTime,
+                label: context.l10n.jobPreferredTimeLabel,
+                value: preferredTime.isEmpty
+                    ? context.l10n.jobFlexible
+                    : preferredTime,
               ),
               const SizedBox(height: AppSpacing.sm),
               _PreviewMetaRow(
                 icon: Icons.home_outlined,
-                label: 'Address',
-                value: address.isEmpty ? 'Add your street address' : address,
+                label: context.l10n.jobAddressLabel,
+                value: address.isEmpty ? context.l10n.jobAddressHint : address,
               ),
               if (images.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
@@ -1141,14 +1149,14 @@ class _LiveJobPreviewCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '$completedSteps of 4 steps ready',
+                      context.l10n.jobProgress(completedSteps),
                       style: AppTextStyles.labelLarge.copyWith(
                         color: colorScheme.primary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
-                      'Verified pros receive your request instantly and send competing bids.',
+                      context.l10n.jobAfterPost,
                       style: AppTextStyles.bodySmall.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),

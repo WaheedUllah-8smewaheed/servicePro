@@ -16,6 +16,7 @@ import 'package:mobile/core/widgets/empty_state.dart';
 import 'package:mobile/core/widgets/error_view.dart';
 import 'package:mobile/core/widgets/responsive_layout.dart';
 import 'package:mobile/core/widgets/section_header.dart';
+import 'package:mobile/core/widgets/service_hero.dart';
 import 'package:mobile/features/catalog/domain/entities/category_entity.dart';
 import 'package:mobile/features/catalog/presentation/providers/catalog_providers.dart';
 import 'package:mobile/features/jobs/presentation/providers/jobs_providers.dart';
@@ -30,7 +31,6 @@ class CustomerHomePage extends ConsumerWidget {
     final categoriesAsync = ref.watch(categoriesListProvider);
     final myJobsAsync = ref.watch(myJobsControllerProvider);
     final langCode = Localizations.localeOf(context).languageCode;
-    final onPrimary = context.colorScheme.onPrimary;
 
     return Scaffold(
       appBar: AppBar(
@@ -66,110 +66,34 @@ class CustomerHomePage extends ConsumerWidget {
             maxWidth: AppSpacing.maxWebWidth,
             child: LayoutBuilder(
               builder: (context, constraints) {
-              final width = constraints.maxWidth;
-              final isWide = width >= 720;
-              final categoryCols = width >= 1040
-                  ? 6
-                  : width >= 680
-                      ? 4
-                      : context.isNarrowPhone
-                          ? 2
-                          : 3;
+                final width = constraints.maxWidth;
+                final isWide = width >= 720;
+                final categoryCols = width >= 1060
+                    ? 6
+                    : width >= 660
+                        ? 3
+                        : 2;
 
                 return ListView(
                   padding: context.pagePadding,
                   children: [
-                    // Hero Greeting + CTA Banner
                     FadeSlideIn(
                       index: 0,
-                      child: GradientHeroBanner(
-                        padding: EdgeInsets.all(
-                          isWide ? AppSpacing.xxl : AppSpacing.xl,
-                        ),
-                        child: isWide
-                            ? Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        GlassPill(
-                                          icon: Icons.waving_hand_rounded,
-                                          label: context.l10n.homeGreeting(
-                                            authState.name ?? '',
-                                          ),
-                                        ),
-                                        const SizedBox(height: AppSpacing.md),
-                                        Text(
-                                          context.l10n.homePostJobBannerTitle,
-                                          style: AppTextStyles.displayMedium
-                                              .copyWith(color: onPrimary),
-                                        ),
-                                        const SizedBox(height: AppSpacing.xs),
-                                        Text(
-                                          context
-                                              .l10n.homePostJobBannerSubtitle,
-                                          style:
-                                              AppTextStyles.bodyLarge.copyWith(
-                                            color: onPrimary.withValues(
-                                                alpha: 0.88),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: AppSpacing.xl),
-                                  AppButton(
-                                    text: context.l10n.homePostJobBtn,
-                                    width: 220,
-                                    variant: AppButtonVariant.secondary,
-                                    icon: const Icon(
-                                      Icons.add_circle_outline_rounded,
-                                    ),
-                                    onPressed: () => context
-                                        .push(RouteNames.customerCreateJob),
-                                  ),
-                                ],
-                              )
-                            : Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  GlassPill(
-                                    icon: Icons.waving_hand_rounded,
-                                    label: context.l10n.homeGreeting(
-                                      authState.name ?? '',
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.md),
-                                  Text(
-                                    context.l10n.homePostJobBannerTitle,
-                                    style: AppTextStyles.headlineLarge
-                                        .copyWith(color: onPrimary),
-                                  ),
-                                  const SizedBox(height: AppSpacing.xs),
-                                  Text(
-                                    context.l10n.homePostJobBannerSubtitle,
-                                    style: AppTextStyles.bodyMedium.copyWith(
-                                      color: onPrimary.withValues(alpha: 0.88),
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                  AppButton(
-                                    text: context.l10n.homePostJobBtn,
-                                    variant: AppButtonVariant.secondary,
-                                    icon: const Icon(
-                                      Icons.add_circle_outline_rounded,
-                                    ),
-                                    onPressed: () => context
-                                        .push(RouteNames.customerCreateJob),
-                                  ),
-                                ],
-                              ),
+                      child: ServiceHero(
+                        label: (authState.name ?? '').trim().isEmpty
+                            ? context.l10n.appName
+                            : context.l10n.homeGreeting(authState.name!.trim()),
+                        title: context.l10n.homePostJobBannerTitle,
+                        message: context.l10n.homePostJobBannerSubtitle,
+                        action: AppButton(
+                            text: context.l10n.homePostJobBtn,
+                            variant: AppButtonVariant.secondary,
+                            icon: const Icon(Icons.add_rounded),
+                            onPressed: () =>
+                                context.push(RouteNames.customerCreateJob)),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xxl),
-
+                    const SizedBox(height: AppSpacing.xxxl),
                     // Categories Grid
                     FadeSlideIn(
                       index: 1,
@@ -185,7 +109,8 @@ class CustomerHomePage extends ConsumerWidget {
                           crossAxisCount: categoryCols,
                           crossAxisSpacing: AppSpacing.md,
                           mainAxisSpacing: AppSpacing.md,
-                          childAspectRatio: isWide ? 1.15 : 1.0,
+                          mainAxisExtent: (isWide ? 168 : 148) +
+                              MediaQuery.textScalerOf(context).scale(14),
                         ),
                         itemBuilder: (_, __) => const ShimmerBox(
                           height: 110,
@@ -209,7 +134,8 @@ class CustomerHomePage extends ConsumerWidget {
                             crossAxisCount: categoryCols,
                             crossAxisSpacing: AppSpacing.md,
                             mainAxisSpacing: AppSpacing.md,
-                            childAspectRatio: isWide ? 1.15 : 0.96,
+                            mainAxisExtent: (isWide ? 168 : 148) +
+                                MediaQuery.textScalerOf(context).scale(14),
                           ),
                           itemBuilder: (context, index) {
                             final category = categories[index];
@@ -309,38 +235,37 @@ class _CategoryTile extends StatelessWidget {
     final catTint = AppColors.categoryTint(category.slug, isDark: isDark);
 
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      borderColor: catColor.withValues(alpha: 0.2),
+      padding: const EdgeInsets.all(AppSpacing.sm),
       onTap: onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(
+            child: ClipRRect(
+          borderRadius: AppRadius.roundedLg,
+          child: ColoredBox(
               color: catTint,
-              borderRadius: AppRadius.roundedLg,
-              boxShadow: AppColors.coloredShadow(catColor, opacity: 0.16),
-            ),
-            child: Icon(
-              _iconForSlug(category.slug),
-              size: AppIconSizes.lg,
-              color: catColor,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            category.localizedName(langCode),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.labelMedium.copyWith(
-              color: context.colorScheme.onSurface,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
+              child: TradePhoto(
+                  slug: category.slug,
+                  fallback: Icon(_iconForSlug(category.slug),
+                      color: catColor, size: AppIconSizes.xl))),
+        )),
+        Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(4, 10, 2, 4),
+          child: Row(children: [
+            Expanded(
+                child: Text(category.localizedName(langCode),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.titleSmall
+                        .copyWith(color: context.colorScheme.onSurface))),
+            const SizedBox(width: 4),
+            CircleAvatar(
+                radius: 14,
+                backgroundColor: catTint,
+                child: Icon(Icons.arrow_forward_rounded,
+                    size: 16, color: catColor)),
+          ]),
+        ),
+      ]),
     );
   }
 

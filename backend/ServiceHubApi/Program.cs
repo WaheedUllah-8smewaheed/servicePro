@@ -17,21 +17,12 @@ var builder = WebApplication.CreateBuilder(args);
 
 var useLocalPostgres = builder.Environment.IsDevelopment()
     && builder.Configuration.GetValue<bool>("Database:UseLocalPostgres");
-var connectionString = (useLocalPostgres ? builder.Configuration.GetConnectionString("ServiceHubLocal") : null)
-    ?? builder.Configuration.GetConnectionString("ServiceHub");
+var connectionName = useLocalPostgres ? "ServiceHubLocal" : "ServiceHub";
+var connectionString = builder.Configuration.GetConnectionString(connectionName);
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
-        "Configure the PostgreSQL connection using ConnectionStrings__ServiceHub.");
-}
-
-if (useLocalPostgres)
-{
-    connectionString = new Npgsql.NpgsqlConnectionStringBuilder(connectionString)
-    {
-        Host = "127.0.0.1",
-        Port = 5432,
-    }.ConnectionString;
+        $"Configure the PostgreSQL connection in ConnectionStrings:{connectionName}.");
 }
 
 if (args is ["check_signup"])

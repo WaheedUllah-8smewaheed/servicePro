@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/widgets/service_hero.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/error/failures.dart';
@@ -174,6 +175,9 @@ class _VerifiedFeedContent extends ConsumerWidget {
     final areasAsync = ref.watch(areasListProvider());
     final categories = categoriesAsync.valueOrNull ?? [];
     final areas = areasAsync.valueOrNull ?? [];
+    final service = profile.categories
+        .where((c) => selectedCategoryId == null || c.id == selectedCategoryId)
+        .firstOrNull;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -203,14 +207,19 @@ class _VerifiedFeedContent extends ConsumerWidget {
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
-                          context.l10n.navJobFeed,
+                          context.l10n.workerFeedHeading,
                           style: AppTextStyles.headlineMedium.copyWith(
                             color: context.colorScheme.onPrimary,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         Text(
-                          '${profile.categories.map((c) => c.localizedName(langCode)).join(', ')} • ${profile.areas.map((a) => a.name).join(', ')}',
+                          [
+                            profile.categories
+                                .map((c) => c.localizedName(langCode))
+                                .join(', '),
+                            profile.areas.map((a) => a.name).join(', ')
+                          ].where((text) => text.isNotEmpty).join(' • '),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.bodySmall.copyWith(
@@ -221,6 +230,19 @@ class _VerifiedFeedContent extends ConsumerWidget {
                       ],
                     ),
                   ),
+                  if (!context.isCompact && service != null) ...[
+                    const SizedBox(width: AppSpacing.lg),
+                    ClipRRect(
+                        borderRadius: AppRadius.roundedLg,
+                        child: SizedBox(
+                            width: context.isExpanded ? 240 : 136,
+                            height: 104,
+                            child: TradePhoto(
+                                slug: service.slug,
+                                fallback: Icon(Icons.handyman_rounded,
+                                    color: context.colorScheme.onPrimary,
+                                    size: 40)))),
+                  ],
                 ],
               ),
             ),

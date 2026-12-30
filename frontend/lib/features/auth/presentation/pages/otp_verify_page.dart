@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/widgets/service_hero.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/error/result.dart';
 import 'package:mobile/core/theme/app_spacing.dart';
@@ -91,9 +92,7 @@ class _OtpVerifyPageState extends ConsumerState<OtpVerifyPage> {
           child: Center(
             child: SingleChildScrollView(
               padding: context.pagePadding,
-              child: ConstrainedBox(
-                constraints:
-                    const BoxConstraints(maxWidth: AppSpacing.maxContentWidth),
+              child: AccessLayout(
                 child: Form(
                   key: _formKey,
                   child: FadeSlideIn(

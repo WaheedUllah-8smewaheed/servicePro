@@ -12,14 +12,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'Kasib';
 
   @override
-  String get tagline => 'Home Services Marketplace';
+  String get welcomeHeadline => 'Skilled hands for every home.';
 
   @override
-  String get authEmailSignInTitle => 'Welcome to Kasib';
+  String get welcomeMessage =>
+      'Find help nearby or put your skills to work. Agree on a price before the job starts.';
+
+  @override
+  String get jobFormTitle => 'Tell workers what you need';
+
+  @override
+  String get jobFormHint =>
+      'Add the location, timing and a clear description so workers can quote a price.';
+
+  @override
+  String jobProgress(int count) {
+    return '$count of 4 sections complete';
+  }
+
+  @override
+  String get jobPreview => 'Job preview';
+
+  @override
+  String get jobPreviewTitle => 'Add a short job title';
+
+  @override
+  String get jobPreviewLocation => 'Choose a city and area';
+
+  @override
+  String get jobFlexible => 'Flexible';
+
+  @override
+  String get jobOpenBudget => 'Open to offers';
+
+  @override
+  String get jobTimingBudget => 'Timing and budget';
+
+  @override
+  String get jobAfterPost =>
+      'Once you post, verified workers in your area can send you offers.';
+
+  @override
+  String get workerFeedHeading => 'Jobs that match your skills';
+
+  @override
+  String get tagline => 'Local help for your home';
+
+  @override
+  String get authEmailSignInTitle => 'Sign in to Kasib';
 
   @override
   String get authLoginWithEmailSubtitle =>
-      'Sign in with your email and password';
+      'Pick up where you left off with your jobs and offers.';
 
   @override
   String get authEmailLabel => 'Email address';
@@ -62,7 +106,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authCreateAccountSubtitle =>
-      'Sign up with your email and a secure password';
+      'Choose how you’ll use Kasib, then enter your details.';
 
   @override
   String get commonContinue => 'Continue';
@@ -140,7 +184,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String authVerifySubtitle(String phone) {
-    return 'Enter the 6-digit code sent to $phone';
+    return 'Enter the six-digit code for $phone.';
   }
 
   @override
@@ -157,7 +201,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authRegisterSubtitle =>
-      'Tell us your name and how you want to use Kasib';
+      'Tell us your name and whether you want to hire or find work.';
 
   @override
   String get authNameLabel => 'Full Name';
@@ -173,11 +217,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authRoleCustomerDesc =>
-      'Find reliable plumbers, electricians & technicians for home repairs';
+      'Post a job and compare offers from local workers.';
 
   @override
   String get authRoleWorkerDesc =>
-      'Provide services, bid on local jobs & earn income';
+      'Find nearby jobs and send customers your price.';
 
   @override
   String get navHome => 'Home';
@@ -219,20 +263,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusDisputed => 'Disputed';
 
   @override
-  String get homePostJobBannerTitle => 'Need a repair done?';
+  String get homePostJobBannerTitle => 'What needs fixing at home?';
 
   @override
   String get homePostJobBannerSubtitle =>
-      'Post your job in 2 minutes and receive bids from verified local professionals';
+      'Describe the job, compare local offers and choose who to hire.';
 
   @override
-  String get homePostJobBtn => 'Post a Job';
+  String get homePostJobBtn => 'Post a job';
 
   @override
-  String get homeCategories => 'Popular Services';
+  String get homeCategories => 'Choose a service';
 
   @override
-  String get homeRecentJobs => 'Your Recent Jobs';
+  String get homeRecentJobs => 'Your recent jobs';
 
   @override
   String get homeViewAll => 'View all';
@@ -244,7 +288,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jobTitleLabel => 'What do you need help with?';
 
   @override
-  String get jobTitleHint => 'e.g. Fix leaking kitchen water tap';
+  String get jobTitleHint => 'For example, fix the leaking tap in my kitchen';
 
   @override
   String get jobCategoryLabel => 'Service Category';
@@ -282,20 +326,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jobDescriptionHint =>
-      'Describe the issue and what tools or parts might be needed...';
+      'What’s wrong, where is it, and when did it start?';
 
   @override
   String get jobPhotosLabel => 'Photos (Optional, up to 5)';
 
   @override
   String get jobPhotosHint =>
-      'Add clear photos to get more accurate price offers';
+      'Show the problem up close and include a wider view of the area.';
 
   @override
   String get jobPostBtn => 'Submit Job Request';
 
   @override
-  String get jobPostingSuccess => 'Job posted successfully!';
+  String get jobPostingSuccess => 'Job posted. Check My Jobs for offers.';
 
   @override
   String get jobDetailTitle => 'Job Details';
@@ -317,20 +361,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get jobCompleteBtn => 'Confirm Job Completion';
 
   @override
-  String get jobCompleteConfirmTitle => 'Confirm Completion?';
+  String get jobCompleteConfirmTitle => 'Is the work finished?';
 
   @override
   String get jobCompleteConfirmMessage =>
-      'Has the work been completed to your satisfaction?';
+      'Check the work before confirming. This step can release payment to the worker.';
 
   @override
   String get jobRateWorkerBtn => 'Rate & Review Worker';
 
   @override
-  String get jobStartedSuccess => 'Job started! Status is now In Progress.';
+  String get jobStartedSuccess => 'Work has started.';
 
   @override
-  String get jobCompletedSuccess => 'Job marked as completed!';
+  String get jobCompletedSuccess =>
+      'Job complete. You can now rate the worker.';
 
   @override
   String get jobYourReviewLabel => 'Your Review';
@@ -348,7 +393,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jobNoOffersYet =>
-      'No offers received yet. Verified workers are being notified.';
+      'No offers yet. You can compare prices here when workers respond.';
 
   @override
   String homeGreeting(String name) {
@@ -407,7 +452,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offerMessageHint =>
-      'Briefly state your experience or tools you bring...';
+      'Mention what your price includes and when you can start.';
 
   @override
   String offerBidFeeNotice(String fee) {
@@ -449,7 +494,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offerStatusWithdrawn => 'Withdrawn';
 
   @override
-  String get offerSubmittedSuccess => 'Offer submitted successfully!';
+  String get offerSubmittedSuccess =>
+      'Offer sent. Track the response in My Offers.';
 
   @override
   String get offerAcceptedSuccess =>
@@ -465,7 +511,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offerSortRating => 'Highest Rating';
 
   @override
-  String get offerEmptyMine => 'You haven\'t submitted any offers yet.';
+  String get offerEmptyMine =>
+      'Send a price from the job feed to see your offers here.';
 
   @override
   String get offerDetailTitle => 'Offer Details';
@@ -496,7 +543,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workerVerificationPending =>
-      'Your documents are submitted and under review. Active jobs will unlock after approval.';
+      'Your documents are under review. Once approved, you’ll see jobs in your service areas.';
 
   @override
   String workerVerificationRejected(String reason) {
@@ -505,7 +552,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workerVerificationPrompt =>
-      'Enter a valid 13-digit CNIC and upload both CNIC sides and a business photo to submit for review.';
+      'Enter your 13-digit CNIC. Add clear photos of both sides and a photo of your business.';
 
   @override
   String get workerVerificationSubmitted =>
@@ -549,7 +596,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workerProfilePhoto => 'Profile Photo';
 
   @override
-  String get workerBusinessPhoto => 'Business / Shop Photo';
+  String get workerBusinessPhoto => 'Business photo (public)';
 
   @override
   String get workerCategoriesLabel => 'Your Service Categories';
@@ -561,18 +608,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workerAvailableToggle => 'Available for new jobs';
 
   @override
-  String get workerProfileSaved => 'Profile saved.';
+  String get workerProfileSaved => 'Your profile is up to date.';
 
   @override
-  String get workerFeedLockedTitle => 'Verification required';
+  String get workerFeedLockedTitle => 'Get ready to send offers';
 
   @override
   String get workerFeedLockedSubtitle =>
-      'Complete your profile and submit the required photos to access active jobs.';
+      'Submit your CNIC and business photo for review. You can send offers after approval.';
 
   @override
   String get workerFeedEmpty =>
-      'No matching open jobs in your selected areas right now.';
+      'No matching jobs right now. Try another service or area.';
 
   @override
   String get workerFilterAll => 'All';
@@ -609,10 +656,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletTransactions => 'Transaction History';
 
   @override
-  String get walletNoTransactions => 'No transactions yet.';
+  String get walletNoTransactions =>
+      'Top-ups and bid charges will appear here.';
 
   @override
-  String get walletTopUpHint => 'Add credits by bank transfer or Raast.';
+  String get walletTopUpHint =>
+      'Use bank transfer or Raast to add bidding credits.';
 
   @override
   String get walletAddCredits => 'Top up wallet';
@@ -622,7 +671,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletTopUpInstructions =>
-      'Transfer the amount to a Kasib account, then submit the transaction ID and receipt for admin approval. Approved payments first clear any negative balance; remaining funds become wallet credits.';
+      'Transfer the amount once. Upload the receipt and enter the transaction ID so we can verify it.';
 
   @override
   String get walletTopUpAccount => 'Bank or Raast account';
@@ -653,7 +702,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get walletTopUpSubmit => 'Submit top-up request';
 
   @override
-  String get walletTopUpSubmitted => 'Top-up request submitted for review.';
+  String get walletTopUpSubmitted =>
+      'Receipt submitted. Your balance will update after approval.';
 
   @override
   String get walletTopUpNoAccounts =>
@@ -684,7 +734,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get paymentTitle => 'Pay the Worker';
+  String get paymentTitle => 'Job payment';
 
   @override
   String get paymentPayWorkerBtn => 'Choose Payment Method';
@@ -699,11 +749,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paymentWorkerPayoutLabel => 'Worker payout after fee';
 
   @override
-  String get paymentChooseMethod => 'Select how you want to pay';
+  String get paymentChooseMethod => 'How would you like to pay?';
 
   @override
   String get paymentSecureNote =>
-      'Digital payments are held securely and released to the worker after you confirm the work is complete.';
+      'For digital payments, confirm completion only after you’ve checked the work. This releases the payment to the worker.';
 
   @override
   String get paymentMobileLabel => 'Wallet mobile number';
@@ -760,7 +810,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentWaiting =>
-      'Payment is processing. Refresh the status after completing the payment steps.';
+      'Payment is processing. Refresh to check its status.';
 
   @override
   String get paymentSecured =>
@@ -783,7 +833,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentAwaitingVerification =>
-      'Transfer proof submitted and awaiting verification.';
+      'Receipt received. Wait for verification before sending another payment.';
 
   @override
   String get paymentAwaitingApproval => 'Waiting for wallet payment approval.';
@@ -808,18 +858,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reviewTitle => 'Rate & Review';
 
   @override
-  String get reviewRatingPrompt => 'How was your experience?';
+  String get reviewRatingPrompt => 'How did the worker do?';
 
   @override
   String get reviewCommentLabel => 'Write a comment (optional)';
 
   @override
   String get reviewCommentHint =>
-      'Was the worker punctual, skilled, and courteous?';
+      'What stood out about the work, timing or communication?';
 
   @override
   String get reviewSubmitSuccess =>
-      'Thank you! Your review has been submitted.';
+      'Review posted. Thanks for helping others choose.';
 
   @override
   String get profileLanguage => 'Language';
@@ -840,14 +890,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileLogout => 'Log Out';
 
   @override
-  String get profileLogoutConfirm => 'Are you sure you want to log out?';
+  String get profileLogoutConfirm => 'Sign out of Kasib on this device?';
 
   @override
   String get errorGeneric => 'Something went wrong. Please try again.';
 
   @override
   String get errorNetwork =>
-      'No internet connection. Please check your network.';
+      'We couldn’t reach Kasib. Check your connection and try again.';
 
   @override
   String get errorInsufficientCredits =>

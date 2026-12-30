@@ -1,8 +1,20 @@
 ﻿@page "/admin/workers/workerprofile"
 @model QueueModel
-@{ ViewData["Title"] = Model.Title; }
+@{
+    ViewData["Title"] = Model.Title;
+    var (hint, search) = Model.Kind switch {
+        "workers" => ("Review each worker’s CNIC and business photo before approving their profile.", "Name, phone or profile ID"),
+        "payments" => ("Match receipts to incoming transfers before placing funds on hold.", "Customer, job ID, reference or transaction ID"),
+        "topups" => ("Confirm the transfer amount and transaction ID before crediting a wallet.", "Name, request ID or transaction ID"),
+        "accounts" => ("Open an account to check its role and access status.", "Name, email, phone or account ID"),
+        "jobs" => ("Open a job to see its offers and payment details.", "Job ID, title or customer"),
+        "offers" => ("Open the job to compare offers from workers.", "Worker, job title, job ID or offer ID"),
+        _ => ("Open the related job to see the review in context.", "Name, comment, review ID or job ID")
+    };
+}
+<p>@hint</p>
 <form method="get" action="@Request.Path" class="filters">
-    <input type="search" name="q" value="@Model.Q" placeholder="Search by name, ID or reference" aria-label="Search records" maxlength="120" />
+    <input type="search" name="q" value="@Model.Q" placeholder="@search" aria-label="Search records" maxlength="120" />
     <select name="status" aria-label="Filter records">
         <option value="all">All records</option>
         @foreach (var state in Model.States)
@@ -14,7 +26,7 @@
     <a href="@Request.Path">Reset</a>
 </form>
 <div class="row">
-    <strong>@Model.Total.ToString("N0") records</strong>
+    <strong>@Model.Total.ToString("N0") @(Model.Total == 1 ? "record" : "records")</strong>
     @if (Model.Total > 0) { <span class="sub">Page @Model.Number of @Math.Ceiling(Model.Total / (double)QueueModel.Size)</span> }
 </div>
 <section class="panel table">
@@ -31,7 +43,7 @@
             <td><a href="@row.Link">@(Model.Kind is "jobs" or "offers" or "reviews" ? "View job" : "Review") →</a></td>
         </tr>
     }
-    @if (Model.Total == 0) { <tr><td colspan="5" class="empty">No matching records. Try another filter.</td></tr> }
+    @if (Model.Total == 0) { <tr><td colspan="5" class="empty">@(Model.Status == "pending" && string.IsNullOrEmpty(Model.Q) ? "Nothing is waiting for review in this queue." : "No results. Try a different search or choose All records.")</td></tr> }
     </tbody>
 </table>
 </section>

@@ -15,8 +15,7 @@
       "launchUrl": "admin/",
       "applicationUrl": "http://localhost:8000",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "Database__UseLocalPostgres": "true"
+        "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
     "http": {
@@ -26,8 +25,7 @@
       "launchUrl": "api/docs/",
       "applicationUrl": "http://localhost:8000",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "Database__UseLocalPostgres": "true"
+        "ASPNETCORE_ENVIRONMENT": "Development"
       }
     },
     "IIS Express": {
@@ -35,8 +33,7 @@
       "launchBrowser": true,
       "launchUrl": "api/docs/",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "Database__UseLocalPostgres": "true"
+        "ASPNETCORE_ENVIRONMENT": "Development"
       }
     }
   }

@@ -116,7 +116,8 @@ class _InteractiveScaleState extends State<InteractiveScale> {
       child: Listener(
         onPointerDown: active ? (_) => setState(() => _pressed = true) : null,
         onPointerUp: active ? (_) => setState(() => _pressed = false) : null,
-        onPointerCancel: active ? (_) => setState(() => _pressed = false) : null,
+        onPointerCancel:
+            active ? (_) => setState(() => _pressed = false) : null,
         child: AnimatedContainer(
           duration: duration,
           curve: AppMotion.standard,
@@ -179,8 +180,8 @@ class AmbientBackdrop extends StatelessWidget {
                   right: 120,
                   child: _GlowOrb(
                     size: 300,
-                    color: AppColors.secondaryWarm
-                        .withValues(alpha: accentAlpha),
+                    color:
+                        AppColors.secondaryWarm.withValues(alpha: accentAlpha),
                   ),
                 ),
               ],
@@ -220,8 +221,7 @@ class _GlowOrb extends StatelessWidget {
   }
 }
 
-/// Branded hero banner card with signature gradient, decorative glass circles,
-/// and soft colored glow shadow.
+/// Branded banner with a directional inlay.
 class GradientHeroBanner extends StatelessWidget {
   const GradientHeroBanner({
     super.key,
@@ -251,44 +251,29 @@ class GradientHeroBanner extends StatelessWidget {
         borderRadius: borderRadius,
         child: Stack(
           children: [
-            Positioned(
-              top: -48,
-              right: -36,
-              child: Container(
-                width: 170,
-                height: 170,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: onPrimary.withValues(alpha: 0.12),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -58,
-              left: 48,
-              child: Container(
-                width: 140,
-                height: 140,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: onPrimary.withValues(alpha: 0.08),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 20,
-              right: 110,
-              child: Container(
-                width: 18,
-                height: 18,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: onPrimary.withValues(alpha: 0.25),
-                    width: 2,
-                  ),
-                ),
-              ),
+            PositionedDirectional(
+              top: -86,
+              end: -56,
+              child: ExcludeSemantics(
+                  child: IgnorePointer(
+                      child: Transform.rotate(
+                angle: Directionality.of(context) == TextDirection.rtl
+                    ? -0.42
+                    : 0.42,
+                child: Row(
+                    children: List.generate(
+                        4,
+                        (i) => Container(
+                              margin: const EdgeInsets.symmetric(horizontal: 8),
+                              width: 40 + i * 7.0,
+                              height: 520,
+                              decoration: BoxDecoration(
+                                color: onPrimary.withValues(
+                                    alpha: 0.035 + 0.02 * i),
+                                borderRadius: AppRadius.roundedFull,
+                              ),
+                            ))),
+              ))),
             ),
             Padding(
               padding: padding,
@@ -336,7 +321,8 @@ class GradientIconBadge extends StatelessWidget {
             : null,
         color: backgroundColor,
         borderRadius: borderRadius,
-        boxShadow: shadow ?? (useGradient ? context.appColors.primaryGlow : null),
+        boxShadow:
+            shadow ?? (useGradient ? context.appColors.primaryGlow : null),
       ),
       child: Icon(
         icon,
@@ -460,7 +446,10 @@ class ShimmerCardSkeleton extends StatelessWidget {
                 children: [
                   Expanded(child: ShimmerBox(height: 18)),
                   SizedBox(width: AppSpacing.lg),
-                  ShimmerBox(width: 72, height: 22, borderRadius: AppRadius.roundedFull),
+                  ShimmerBox(
+                      width: 72,
+                      height: 22,
+                      borderRadius: AppRadius.roundedFull),
                 ],
               ),
               SizedBox(height: AppSpacing.md),

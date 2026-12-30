@@ -81,7 +81,8 @@ class _AppButtonState extends State<AppButton> {
                 Flexible(
                   child: Text(
                     widget.text,
-                    maxLines: 1,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.labelLarge.copyWith(
                       color: fgColor,
@@ -114,16 +115,17 @@ class _AppButtonState extends State<AppButton> {
           child: AnimatedContainer(
             duration: duration,
             width: widget.width ?? double.infinity,
-            height: 52,
+            constraints: const BoxConstraints(minHeight: 52),
             decoration: BoxDecoration(
               gradient: isEnabled ? gradient : null,
               color: isEnabled ? null : colorScheme.surfaceContainerHighest,
-              borderRadius: AppRadius.roundedLg,
+              borderRadius: AppRadius.roundedFull,
               boxShadow: isEnabled
                   ? [
                       for (final s in glow)
                         s.copyWith(
-                          blurRadius: _hovered ? s.blurRadius + 8 : s.blurRadius,
+                          blurRadius:
+                              _hovered ? s.blurRadius + 8 : s.blurRadius,
                           offset: Offset(0, _hovered ? 10 : s.offset.dy),
                         ),
                     ]
@@ -131,9 +133,9 @@ class _AppButtonState extends State<AppButton> {
             ),
             child: Material(
               color: colorScheme.surface.withValues(alpha: 0),
-              borderRadius: AppRadius.roundedLg,
+              borderRadius: AppRadius.roundedFull,
               child: InkWell(
-                borderRadius: AppRadius.roundedLg,
+                borderRadius: AppRadius.roundedFull,
                 onTap: isEnabled ? widget.onPressed : null,
                 splashColor: colorScheme.onPrimary.withValues(alpha: 0.22),
                 highlightColor: colorScheme.onPrimary.withValues(alpha: 0.1),
@@ -164,7 +166,7 @@ class _AppButtonState extends State<AppButton> {
           ),
           minimumSize: Size(widget.width ?? double.infinity, 52),
           shape:
-              const RoundedRectangleBorder(borderRadius: AppRadius.roundedLg),
+              const RoundedRectangleBorder(borderRadius: AppRadius.roundedFull),
         ),
       AppButtonVariant.text => TextButton.styleFrom(
           foregroundColor: colorScheme.primary,
@@ -173,7 +175,7 @@ class _AppButtonState extends State<AppButton> {
               : null,
           minimumSize: Size(widget.width ?? double.infinity, 48),
           shape:
-              const RoundedRectangleBorder(borderRadius: AppRadius.roundedLg),
+              const RoundedRectangleBorder(borderRadius: AppRadius.roundedFull),
         ),
       _ => const ButtonStyle(),
     };

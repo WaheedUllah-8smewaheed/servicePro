@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/core/widgets/service_hero.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/error/result.dart';
@@ -61,230 +62,116 @@ class _EmailLoginPageState extends ConsumerState<EmailLoginPage> {
           child: Center(
             child: SingleChildScrollView(
               padding: context.pagePadding,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 980),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isWide = constraints.maxWidth >= 780;
-
-                    final formColumn = Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (!isWide) ...[
-                            const FadeSlideIn(
-                              index: 0,
-                              child: Center(
-                                child: GradientIconBadge(
-                                  icon: Icons.home_repair_service_rounded,
-                                  size: 76,
-                                  iconSize: AppIconSizes.xl,
-                                  borderRadius: AppRadius.roundedXxl,
+              child: AccessLayout(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (MediaQuery.sizeOf(context).width < 868) ...[
+                        const ClipRRect(
+                            borderRadius: AppRadius.roundedXl,
+                            child: AspectRatio(
+                                aspectRatio: 2.55, child: ProfessionalPhoto())),
+                        const SizedBox(height: AppSpacing.xl),
+                      ],
+                      FadeSlideIn(
+                        index: 1,
+                        child: Text(
+                          context.l10n.authEmailSignInTitle,
+                          textAlign: TextAlign.start,
+                          style: AppTextStyles.headlineLarge.copyWith(
+                            color: context.colorScheme.onSurface,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      FadeSlideIn(
+                        index: 2,
+                        child: Text(
+                          context.l10n.authLoginWithEmailSubtitle,
+                          textAlign: TextAlign.start,
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            color: context.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      FadeSlideIn(
+                        index: 3,
+                        child: AppCard(
+                          padding: context.pagePadding,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              AppTextField(
+                                controller: _emailController,
+                                label: context.l10n.authEmailLabel,
+                                hint: 'name@example.com',
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.next,
+                                enabled: !isLoading,
+                                validator: (value) => Validators.email(
+                                  value,
+                                  requiredMessage:
+                                      context.l10n.authEmailRequired,
+                                  invalidMessage: context.l10n.authEmailInvalid,
+                                ),
+                                prefixIcon: const Icon(Icons.email_outlined),
+                              ),
+                              const SizedBox(height: AppSpacing.lg),
+                              AppTextField(
+                                controller: _passwordController,
+                                label: context.l10n.authPasswordLabel,
+                                obscureText: _obscurePassword,
+                                textInputAction: TextInputAction.done,
+                                enabled: !isLoading,
+                                validator: (value) =>
+                                    value == null || value.isEmpty
+                                        ? context.l10n.authPasswordRequired
+                                        : null,
+                                prefixIcon: const Icon(Icons.lock_outline),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                    _obscurePassword
+                                        ? Icons.visibility_outlined
+                                        : Icons.visibility_off_outlined,
+                                  ),
+                                  onPressed: () => setState(
+                                    () => _obscurePassword = !_obscurePassword,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: AppSpacing.lg),
-                          ],
-                          FadeSlideIn(
-                            index: 1,
-                            child: Text(
-                              context.l10n.authEmailSignInTitle,
-                              textAlign:
-                                  isWide ? TextAlign.start : TextAlign.center,
-                              style: AppTextStyles.headlineLarge.copyWith(
-                                color: context.colorScheme.onSurface,
+                              const SizedBox(height: AppSpacing.xl),
+                              AppButton(
+                                text: context.l10n.authSignInButton,
+                                isLoading: isLoading,
+                                icon: const Icon(Icons.login_rounded),
+                                onPressed: _submit,
                               ),
-                            ),
+                            ],
                           ),
-                          const SizedBox(height: AppSpacing.xs),
-                          FadeSlideIn(
-                            index: 2,
-                            child: Text(
-                              context.l10n.authLoginWithEmailSubtitle,
-                              textAlign:
-                                  isWide ? TextAlign.start : TextAlign.center,
-                              style: AppTextStyles.bodyMedium.copyWith(
-                                color: context.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xl),
-                          FadeSlideIn(
-                            index: 3,
-                            child: AppCard(
-                              padding: context.pagePadding,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  AppTextField(
-                                    controller: _emailController,
-                                    label: context.l10n.authEmailLabel,
-                                    hint: 'name@example.com',
-                                    keyboardType: TextInputType.emailAddress,
-                                    textInputAction: TextInputAction.next,
-                                    enabled: !isLoading,
-                                    validator: (value) => Validators.email(
-                                      value,
-                                      requiredMessage:
-                                          context.l10n.authEmailRequired,
-                                      invalidMessage:
-                                          context.l10n.authEmailInvalid,
-                                    ),
-                                    prefixIcon:
-                                        const Icon(Icons.email_outlined),
-                                  ),
-                                  const SizedBox(height: AppSpacing.lg),
-                                  AppTextField(
-                                    controller: _passwordController,
-                                    label: context.l10n.authPasswordLabel,
-                                    obscureText: _obscurePassword,
-                                    textInputAction: TextInputAction.done,
-                                    enabled: !isLoading,
-                                    validator: (value) =>
-                                        value == null || value.isEmpty
-                                            ? context.l10n.authPasswordRequired
-                                            : null,
-                                    prefixIcon: const Icon(Icons.lock_outline),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(
-                                        _obscurePassword
-                                            ? Icons.visibility_outlined
-                                            : Icons.visibility_off_outlined,
-                                      ),
-                                      onPressed: () => setState(
-                                        () => _obscurePassword =
-                                            !_obscurePassword,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: AppSpacing.xl),
-                                  AppButton(
-                                    text: context.l10n.authSignInButton,
-                                    isLoading: isLoading,
-                                    icon: const Icon(Icons.login_rounded),
-                                    onPressed: _submit,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.lg),
-                          FadeSlideIn(
-                            index: 4,
-                            child: AppButton(
-                              text: context.l10n.authNoAccountPrompt,
-                              variant: AppButtonVariant.text,
-                              onPressed: isLoading
-                                  ? null
-                                  : () => context.go(RouteNames.authSignUp),
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    );
-
-                    if (!isWide) {
-                      return ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: AppSpacing.maxContentWidth,
+                      const SizedBox(height: AppSpacing.lg),
+                      FadeSlideIn(
+                        index: 4,
+                        child: AppButton(
+                          text: context.l10n.authNoAccountPrompt,
+                          variant: AppButtonVariant.text,
+                          onPressed: isLoading
+                              ? null
+                              : () => context.go(RouteNames.authSignUp),
                         ),
-                        child: formColumn,
-                      );
-                    }
-
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          flex: 5,
-                          child: FadeSlideIn(
-                            index: 0,
-                            child: _AuthBrandHero(
-                              title: context.l10n.appName,
-                              subtitle: context.l10n.tagline,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.xxxl),
-                        Expanded(flex: 6, child: formColumn),
-                      ],
-                    );
-                  },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _AuthBrandHero extends StatelessWidget {
-  const _AuthBrandHero({
-    required this.title,
-    required this.subtitle,
-  });
-
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final onPrimary = context.colorScheme.onPrimary;
-    return GradientHeroBanner(
-      padding: const EdgeInsets.all(AppSpacing.xxxl),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: onPrimary.withValues(alpha: 0.18),
-              borderRadius: AppRadius.roundedXl,
-              border: Border.all(color: onPrimary.withValues(alpha: 0.3)),
-            ),
-            child: Icon(
-              Icons.home_repair_service_rounded,
-              size: 32,
-              color: onPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            title,
-            style: AppTextStyles.displayLarge.copyWith(color: onPrimary),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            subtitle,
-            style: AppTextStyles.bodyLarge.copyWith(
-              color: onPrimary.withValues(alpha: 0.88),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          const Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              GlassPill(
-                icon: Icons.verified_user_rounded,
-                label: 'Verified Pros',
-              ),
-              GlassPill(
-                icon: Icons.gavel_rounded,
-                label: 'Fair Bidding',
-              ),
-              GlassPill(
-                icon: Icons.shield_rounded,
-                label: 'Secure Pay',
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

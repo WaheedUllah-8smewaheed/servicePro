@@ -7,6 +7,7 @@ import 'package:mobile/core/utils/extensions.dart';
 import 'package:mobile/core/utils/formatters.dart';
 import 'package:mobile/core/widgets/animated_widgets.dart';
 import 'package:mobile/core/widgets/app_card.dart';
+import 'package:mobile/core/widgets/service_hero.dart';
 import 'package:mobile/core/widgets/status_chip.dart';
 import 'package:mobile/features/jobs/domain/entities/job_entity.dart';
 
@@ -37,13 +38,18 @@ class JobCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GradientIconBadge(
-                icon: _iconForSlug(job.category.slug),
-                backgroundColor: catTint,
-                iconColor: catColor,
-                size: 42,
-                iconSize: AppIconSizes.md,
+              ClipRRect(
                 borderRadius: AppRadius.roundedMd,
+                child: SizedBox.square(
+                  dimension: MediaQuery.sizeOf(context).width < 400 ? 42 : 60,
+                  child: TradePhoto(
+                      slug: job.category.slug,
+                      fallback: GradientIconBadge(
+                        icon: _iconForSlug(job.category.slug),
+                        backgroundColor: catTint,
+                        iconColor: catColor,
+                      )),
+                ),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

@@ -43,7 +43,7 @@
         <p>@(Model.Kind == "worker" ? "Match both CNIC images to the submitted number and check the business photo." : "Check the amount and transaction ID against the receiving account before approving.")</p>
         <input type="hidden" name="version" value="@Model.Version" />
         <label for="reason">Reason for rejection</label>
-        <textarea name="reason" id="reason" rows="3" maxlength="1000" placeholder="Required when rejecting. Explain what needs to be corrected."></textarea>
+        <textarea name="reason" id="reason" rows="3" maxlength="1000" placeholder="If you reject this submission, explain what needs to change."></textarea>
         <div class="filters">
             @if (Model.State != "verified")
             {
@@ -51,6 +51,6 @@
             }
             <button name="decision" value="reject" class="danger">Reject</button>
         </div>
-        @if(Model.Documents.Any(d => !d.Present)) { <p>Approval requires all files to be available for review.</p> }
+        @if(Model.Documents.Any(d => !d.Present)) { <p>Approval is disabled until all required files are available.</p> }
     </form>
 }
