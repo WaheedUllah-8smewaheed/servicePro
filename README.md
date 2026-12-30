@@ -1,4 +1,4 @@
-﻿# ServicePro
+# ServicePro
 
 | Component | Directory | Output |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ Wait for the listening or reuse message. In a second terminal, run the following
 
 ```powershell
 Set-Location frontend
-flutter run -d edge --web-hostname=localhost --web-port=5173
+flutter run -d edge --web-hostname=localhost --web-port=5173 --dart-define=API_BASE_URL=http://localhost:8000
 ```
 
 ## Build from this directory
@@ -32,10 +32,10 @@ dotnet publish backend/ServiceHubApi/ServiceHubApi.csproj -c Release -o backend/
 dotnet run --project backend/ContractChecks -c Release -- --frontend frontend/lib
 Set-Location frontend
 flutter pub get
-flutter build web --release --dart-define=API_BASE_URL=https://api.example.com
+flutter build web --release
 ```
 
-Replace the example URL with your API origin. Flutter adds `/api/v1` itself. The checked local web build defaults to localhost on port 8000. Configure the API origin before building for deployment.
+Flutter defaults to `https://kasib.tryasp.net` and adds `/api/v1` itself. Use `--dart-define=API_BASE_URL=...` to override the origin.
 
 ## Data and release
 

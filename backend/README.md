@@ -1,4 +1,4 @@
-﻿# ASP.NET Core API
+# ASP.NET Core API
 
 Use the .NET 10 SDK. The solution contains the HTTP API and a separate offline contract checker. The application uses Npgsql to connect directly to PostgreSQL. Existing password hashes remain supported in C#.
 
@@ -16,7 +16,7 @@ Omit `--frontend ../frontend/lib` when working with the backend alone. ContractC
 
 Restore an isolated PostgreSQL database first. Supply `ConnectionStrings__ServiceHub` and `Jwt__SigningKey` using your environment or .NET user secrets. The signing key must contain at least 32 UTF-8 bytes. Keep credentials out of Git. Use the same JWT signing secret only when continuity with existing tokens is required and approved.
 
-Development selects `ConnectionStrings:ServiceHubLocal` from `appsettings.Development.json` by default. Set `Database:UseLocalPostgres` to false and restart to use `ConnectionStrings:ServiceHub` from `appsettings.json`, the default in other environments. The JSON files contain endpoints only. Supply the full connection string including credentials through user secrets or the matching environment variable (`ConnectionStrings__ServiceHubLocal` or `ConnectionStrings__ServiceHub`). These overrides replace the entire JSON string.
+Development selects `ConnectionStrings:ServiceHubLocal` from `appsettings.Development.json` by default. Set `Database:UseLocalPostgres` to false and restart to use `ConnectionStrings:ServiceHub` from `appsettings.json`, the default in other environments. The hosted JSON setting uses a placeholder password. Supply the full connection string including credentials through user secrets or the matching environment variable (`ConnectionStrings__ServiceHubLocal` or `ConnectionStrings__ServiceHub`). These overrides replace the entire JSON string.
 
 Check the signup database configuration without starting the web server or creating an account.
 

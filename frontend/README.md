@@ -1,4 +1,4 @@
-﻿# Kasib Mobile & Web Client (Flutter)
+# Kasib Mobile & Web Client (Flutter)
 
 Cross-platform **Android** and **Flutter Web** client for **Kasib**, a home-services marketplace for Pakistan (inDrive-style bidding). Consumes the REST API under `/api/v1/` on the .NET API.
 
@@ -80,15 +80,9 @@ dart run build_runner build --delete-conflicting-outputs
 
 ## Environment Configuration (`API_BASE_URL`)
 
-The API base URL is resolved automatically per platform in [`lib/core/config/env.dart`](lib/core/config/env.dart):
+Flutter Web and Android use `https://kasib.tryasp.net` by default. The app adds `/api/v1` to request paths. For Edge debugging with the hosted API, allow `http://localhost:5173` in the hosted API's `Cors:AllowedOrigins` and use the hosted Edge profile in VS Code.
 
-| Target | Default Base URL |
-| :--- | :--- |
-| **Android Emulator** | `http://10.0.2.2:8000` |
-| **Flutter Web (Chrome)** | `http://localhost:8000` |
-| **Custom / Physical Device** | Override via `--dart-define` |
-
-To override explicitly (for example, pointing a physical Android phone to your LAN IP):
+To use a different API, pass the origin without a trailing slash or API path.
 ```bash
 flutter run --dart-define=API_BASE_URL=http://192.168.1.50:8000
 ```
@@ -97,13 +91,13 @@ flutter run --dart-define=API_BASE_URL=http://192.168.1.50:8000
 
 ## Running and building
 
-Start the [API](../backend/README.md) on port 8000. The web client uses localhost and the Android emulator uses 10.0.2.2. Use your own HTTPS API origin in place of the example for release builds.
+For local testing, use the local Edge profile or pass `--dart-define=API_BASE_URL=http://10.0.2.2:8000` on the Android emulator.
 
 ```powershell
 flutter pub get
-flutter run -d chrome
-flutter build web --release --dart-define=API_BASE_URL=https://api.example.com
-flutter build appbundle --release --dart-define=API_BASE_URL=https://api.example.com
+flutter run -d chrome --web-hostname=localhost --web-port=5173
+flutter build web --release
+flutter build appbundle --release
 ```
 
 Web files appear in `build/web`. Android bundles appear in `build/app/outputs/bundle/release`. The current Android release configuration uses debug signing. Configure an upload key before distributing an Android release.
