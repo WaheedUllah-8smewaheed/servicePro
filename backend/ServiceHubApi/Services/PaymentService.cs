@@ -100,7 +100,8 @@ public sealed class PaymentService(
         AccountsUser reviewer,
         bool approve,
         string? reason,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        long? expectedUpdateTicks = null)
     {
         if (!IsAdmin(reviewer))
         {
@@ -131,6 +132,9 @@ public sealed class PaymentService(
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var payment = await jobs.LockPaymentForUpdateAsync(paymentId, cancellationToken)
             ?? throw ApiException.NotFound("Payment not found.");
+
+        if (expectedUpdateTicks != null && payment.UpdatedAt.Ticks != expectedUpdateTicks)
+            throw ApiException.BadRequest("The payment changed. Review the latest details before deciding again.");
 
         if (payment.Status == target)
         {

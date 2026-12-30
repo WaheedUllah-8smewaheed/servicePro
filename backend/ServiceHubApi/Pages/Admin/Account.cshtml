@@ -1,0 +1,30 @@
+﻿@page "/admin/account/{id:long}"
+@model AccountModel
+@{
+    var member = Model.Account;
+    ViewData["Title"] = $"Account #{member.Id}";
+    ViewData["Nav"] = "Accounts";
+}
+<div class="row"><a href="/admin/records/accounts">← Accounts</a></div>
+<section class="panel">
+    <h2>@member.Name</h2>
+    <dl>
+        <dt>Role</dt><dd>@member.Role</dd>
+        <dt>Phone</dt><dd>@(member.Phone ?? "—")</dd>
+        <dt>Email</dt><dd>@(member.Email ?? "—")</dd>
+        <dt>Access</dt><dd>@(member.IsActive ? "Active" : "Suspended")</dd>
+        <dt>Joined</dt><dd>@member.CreatedAt.ToString("yyyy-MM-dd")</dd>
+        <dt>Jobs posted</dt><dd>@Model.JobCount</dd>
+        <dt>Offers made</dt><dd>@Model.OfferCount</dd>
+        @if (Model.Balance.HasValue) { <dt>Wallet</dt><dd>PKR @Model.Balance.Value.ToString("N2")</dd> }
+    </dl>
+    @if (Model.ProfileId != null) { <a href="/admin/review/worker/@Model.ProfileId">Review worker profile →</a> }
+</section>
+<form method="post" class="panel">
+    <h2>Account access</h2>
+    <p>Suspension blocks authenticated access. It keeps job history, offers and wallet records intact.</p>
+    <label><input type="checkbox" style="width:auto" name="confirm" value="true" required /> Confirm access change for account #@member.Id</label>
+    <button name="decision" class="@(member.IsActive ? "danger" : "primary")" value="@(member.IsActive ? "suspend" : "activate")">
+        @(member.IsActive ? "Suspend account" : "Reactivate account")
+    </button>
+</form>

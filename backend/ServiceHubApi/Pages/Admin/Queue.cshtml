@@ -1,0 +1,41 @@
+﻿@page "/admin/workers/workerprofile"
+@model QueueModel
+@{ ViewData["Title"] = Model.Title; }
+<form method="get" action="@Request.Path" class="filters">
+    <input type="search" name="q" value="@Model.Q" placeholder="Search by name, ID or reference" aria-label="Search records" maxlength="120" />
+    <select name="status" aria-label="Filter records">
+        <option value="all">All records</option>
+        @foreach (var state in Model.States)
+        {
+            <option value="@state" selected="@(state == Model.Status)">@state.Replace('_', ' ')</option>
+        }
+    </select>
+    <button class="primary">Apply</button>
+    <a href="@Request.Path">Reset</a>
+</form>
+<div class="row">
+    <strong>@Model.Total.ToString("N0") records</strong>
+    @if (Model.Total > 0) { <span class="sub">Page @Model.Number of @Math.Ceiling(Model.Total / (double)QueueModel.Size)</span> }
+</div>
+<section class="panel table">
+<table>
+    <thead><tr><th>ID</th>@foreach(var label in Model.Labels) { <th>@label</th> }<th>Details</th></tr></thead>
+    <tbody>
+    @foreach (var row in Model.Rows)
+    {
+        <tr>
+            <td>@row.Id</td>
+            <td><strong>@row.Title</strong><span class="sub">@row.Detail</span></td>
+            <td>@row.Context</td>
+            <td><span class="badge @row.State">@row.State.Replace('_', ' ')</span></td>
+            <td><a href="@row.Link">@(Model.Kind is "jobs" or "offers" or "reviews" ? "View job" : "Review") →</a></td>
+        </tr>
+    }
+    @if (Model.Total == 0) { <tr><td colspan="5" class="empty">No matching records. Try another filter.</td></tr> }
+    </tbody>
+</table>
+</section>
+<div class="row">
+    @if(Model.Number > 1) { <a class="button" href="@Model.PageUrl(Model.Number - 1)">← Previous</a> }
+    @if(Model.Number * QueueModel.Size < Model.Total) { <a class="button" href="@Model.PageUrl(Model.Number + 1)">Next →</a> }
+</div>

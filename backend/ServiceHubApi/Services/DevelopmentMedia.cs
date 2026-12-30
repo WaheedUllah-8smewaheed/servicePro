@@ -29,6 +29,18 @@ internal static class DevelopmentMedia
 
         app.Map("/media", branch =>
         {
+            branch.Use(async (context, next) =>
+            {
+                var name = context.Request.Path.Value?.TrimStart('/') ?? "";
+                if (!media.CanPreview(name, context.Request.Query["preview"].ToString()))
+                {
+                    context.Response.StatusCode = StatusCodes.Status404NotFound;
+                    return;
+                }
+                if (context.Request.Query.ContainsKey("preview"))
+                    context.Response.Headers.CacheControl = "private, no-store";
+                await next();
+            });
             branch.UseStaticFiles(new StaticFileOptions { FileProvider = files });
             branch.Run(context =>
             {

@@ -1,10 +1,35 @@
+using Microsoft.AspNetCore.DataProtection;
 using SkiaSharp;
 using ServiceHubApi.Middleware;
 
 namespace ServiceHubApi.Services;
 
-public sealed class MediaStorageService(IConfiguration configuration, IWebHostEnvironment environment)
+public sealed class MediaStorageService(IConfiguration configuration, IWebHostEnvironment environment,
+    IDataProtectionProvider protection)
 {
+    private readonly ITimeLimitedDataProtector preview = protection
+        .CreateProtector("ServiceHub.MediaPreview.v1").ToTimeLimitedDataProtector();
+
+    private static bool IsPublicPath(string name) =>
+        !name.Contains('\\') && !name.Split('/').Any(part => part is "." or ".." or "") &&
+        (name.StartsWith("workers/profiles/", StringComparison.Ordinal) ||
+         name.StartsWith("workers/business/", StringComparison.Ordinal) ||
+         name.StartsWith("jobs/images/", StringComparison.Ordinal) ||
+         name.StartsWith("categories/icons/", StringComparison.Ordinal));
+
+    public bool CanPreview(string name, string token)
+    {
+        if (IsPublicPath(name)) return true;
+        if (string.IsNullOrEmpty(token)) return false;
+        try
+        {
+            return preview.Unprotect(token) == name;
+        }
+        catch (System.Security.Cryptography.CryptographicException)
+        {
+            return false;
+        }
+    }
     private const long MaximumImageBytes = 5 * 1024 * 1024;
     private static readonly Dictionary<string, string> AllowedTypes = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -114,7 +139,10 @@ public sealed class MediaStorageService(IConfiguration configuration, IWebHostEn
             return null;
         }
 
-        var path = "/media/" + relativePath.Replace('\\', '/').TrimStart('/');
+        var name = relativePath.Replace('\\', '/').TrimStart('/');
+        var path = "/media/" + name;
+        if (environment.IsDevelopment() && !IsPublicPath(name))
+            path += "?preview=" + preview.Protect(name, TimeSpan.FromMinutes(30));
         return absolute && request is not null
             ? $"{request.Scheme}://{request.Host}{path}"
             : path;

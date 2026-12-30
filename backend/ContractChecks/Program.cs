@@ -55,6 +55,8 @@ foreach (var (name, columns) in baseline.Schema)
 }
 Console.WriteLine($"Checked {target.Count} HTTP operations and {mapped.Count} tables.");
 BehaviorChecks.Run(Check);
+await BehaviorChecks.CheckDatabaseErrorsAsync(Check);
+await PortalChecks.RunAsync(Check);
 if (args is ["--frontend", var directory])
     FlutterChecks.Run(target.Keys.ToHashSet(), Check, Path.GetFullPath(directory));
 else if (args is ["--schema", var path])
@@ -74,3 +76,4 @@ Console.WriteLine($"Failures: {failures.Count}");
 return failures.Count == 0 ? 0 : 1;
 
 internal record Contract(Dictionary<string, bool> Operations, Dictionary<string, Dictionary<string, string>> Schema);
+

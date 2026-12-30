@@ -15,15 +15,36 @@ using ServiceHubApi.Swagger;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("ServiceHub");
+var useLocalPostgres = builder.Environment.IsDevelopment()
+    && builder.Configuration.GetValue<bool>("Database:UseLocalPostgres");
+var connectionString = (useLocalPostgres ? builder.Configuration.GetConnectionString("ServiceHubLocal") : null)
+    ?? builder.Configuration.GetConnectionString("ServiceHub");
 if (string.IsNullOrWhiteSpace(connectionString))
 {
     throw new InvalidOperationException(
         "Configure the PostgreSQL connection using ConnectionStrings__ServiceHub.");
 }
 
+if (useLocalPostgres)
+{
+    connectionString = new Npgsql.NpgsqlConnectionStringBuilder(connectionString)
+    {
+        Host = "127.0.0.1",
+        Port = 5432,
+    }.ConnectionString;
+}
+
+if (args is ["check_signup"])
+{
+    if (!builder.Environment.IsDevelopment())
+        throw new InvalidOperationException("The signup database check is for Development only.");
+    Environment.ExitCode = await SignupStorageCheck.RunAsync(connectionString);
+    return;
+}
+
 builder.Services.AddDbContext<ServiceHubDbContext>(options =>
     options.UseNpgsql(connectionString));
+builder.Services.AddDataProtection();
 builder.Services.AddSingleton<MediaStorageService>();
 builder.Services.AddScoped<WalletService>();
 builder.Services.AddScoped<Microsoft.AspNetCore.Identity.IPasswordHasher<AccountsUser>, DjangoPasswordHasher>();
@@ -147,6 +168,7 @@ builder.Services.AddAuthorization(options =>
         .Build();
 });
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddStaffPortal(builder.Environment.IsDevelopment());
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<CurrentUserContext>();
 builder.Services.AddScoped<WorkerProfileService>();
@@ -183,6 +205,20 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 app.UseMiddleware<ApiExceptionMiddleware>();
+app.UseRouting();
+app.UseRateLimiter();
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/admin"))
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+        context.Response.Headers["Referrer-Policy"] = "no-referrer";
+        context.Response.Headers.ContentSecurityPolicy =
+            "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'";
+    }
+    await next();
+});
 app.UseCors();
 app.UseStatusCodePages(async statusContext =>
 {
@@ -207,6 +243,7 @@ app.MapApiDocumentation();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapRazorPages();
 
 app.Run();
 

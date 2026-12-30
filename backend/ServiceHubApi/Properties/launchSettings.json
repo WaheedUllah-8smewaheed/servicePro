@@ -9,6 +9,16 @@
     }
   },
   "profiles": {
+    "admin": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "admin/",
+      "applicationUrl": "http://localhost:8000",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Database__UseLocalPostgres": "true"
+      }
+    },
     "http": {
       "commandName": "Project",
       "dotnetRunMessages": true,
@@ -16,7 +26,8 @@
       "launchUrl": "api/docs/",
       "applicationUrl": "http://localhost:8000",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Database__UseLocalPostgres": "true"
       }
     },
     "IIS Express": {
@@ -24,9 +35,11 @@
       "launchBrowser": true,
       "launchUrl": "api/docs/",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Database__UseLocalPostgres": "true"
       }
     }
   }
 }
+
 

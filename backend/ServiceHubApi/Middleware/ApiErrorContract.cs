@@ -73,6 +73,20 @@ public sealed class ApiExceptionMiddleware(
     RequestDelegate next,
     ILogger<ApiExceptionMiddleware> logger)
 {
+    private static bool DatabaseUnavailable(Exception error)
+    {
+        // EF wraps connection failures in InvalidOperationException or DbUpdateException.
+        for (Exception? current = error; current != null; current = current.InnerException)
+        {
+            if (current is Npgsql.PostgresException databaseError)
+                return databaseError.SqlState.StartsWith("08", StringComparison.Ordinal)
+                    || databaseError.SqlState is "28P01" or "28000" or "3D000" or "57P01" or "57P02" or "57P03" or "53300";
+            if (current is Npgsql.NpgsqlException { IsTransient: true })
+                return true;
+        }
+        return false;
+    }
+
     public async Task InvokeAsync(HttpContext context)
     {
         try
@@ -94,6 +108,14 @@ public sealed class ApiExceptionMiddleware(
             context.Response.StatusCode = exception.StatusCode;
             await context.Response.WriteAsJsonAsync(
                 ApiErrorContract.Create(exception.ErrorType, exception.Message, exception.Details));
+        }
+        catch (Exception exception) when (!context.Response.HasStarted && DatabaseUnavailable(exception))
+        {
+            logger.LogError(exception, "Database unavailable while processing a request.");
+            context.Response.Clear();
+            context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            await context.Response.WriteAsJsonAsync(ApiErrorContract.Create(
+                "ServiceUnavailable", "The database is temporarily unavailable. Please try again later.", null));
         }
         catch (Exception exception)
         {

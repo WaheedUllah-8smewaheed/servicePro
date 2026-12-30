@@ -236,6 +236,10 @@ public sealed partial class AuthController(
             db.AccountsUser.Add(user);
             await db.SaveChangesAsync(cancellationToken);
         }
+        else if (!user.IsActive)
+        {
+            throw ApiException.Unauthorized("Account is inactive.");
+        }
         else if (name.Length > 0 && user.Name.Length == 0)
         {
             user.Name = name;

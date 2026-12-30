@@ -1,0 +1,22 @@
+﻿@page
+@model IndexModel
+@{ ViewData["Title"] = "Overview"; }
+<div class="grid">
+    @foreach (var card in Model.Cards)
+    {
+        <a href="@card.Link" class="card">@card.Label<b>@card.Count.ToString("N0")</b><span>View records →</span></a>
+    }
+</div>
+<div class="row"><h2>Pending worker profiles</h2><a href="/admin/workers/workerprofile/">View queue →</a></div>
+<section class="panel table">
+    <table>
+        <thead><tr><th>Profile</th><th>Worker</th><th>Phone</th><th>Action</th></tr></thead>
+        <tbody>
+        @foreach (var worker in Model.Workers)
+        {
+            <tr><td>#@worker.Id</td><td>@worker.Name</td><td>@worker.Phone</td><td><a href="/admin/review/worker/@worker.Id">Review →</a></td></tr>
+        }
+        @if (Model.Workers.Count == 0) { <tr><td colspan="4" class="empty">No pending workers.</td></tr> }
+        </tbody>
+    </table>
+</section>

@@ -12,6 +12,29 @@ using ServiceHubApi.Services;
 
 internal static class BehaviorChecks
 {
+    public static async Task CheckDatabaseErrorsAsync(Action<bool, string> check)
+    {
+        var timeout = new Npgsql.NpgsqlException("internal database host", new TimeoutException());
+        foreach (var (failure, expected) in new[]
+        {
+            (new InvalidOperationException("EF failure", timeout), 503),
+            (new InvalidOperationException("Connection rejected",
+                new Npgsql.PostgresException("internal database host", "FATAL", "FATAL", "28P01")), 503),
+            (new InvalidOperationException("Unrelated failure"), 500),
+        })
+        {
+            var context = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+            using var body = new MemoryStream();
+            context.Response.Body = body;
+            var handler = new ApiExceptionMiddleware(_ => throw failure,
+                Microsoft.Extensions.Logging.Abstractions.NullLogger<ApiExceptionMiddleware>.Instance);
+            await handler.InvokeAsync(context);
+            check(context.Response.StatusCode == expected, $"Exception mapping to HTTP {expected}");
+            var json = System.Text.Encoding.UTF8.GetString(body.ToArray());
+            check(!json.Contains("internal database host"), "Database exception details exposed");
+        }
+    }
+
     public static void Run(Action<bool, string> check)
     {
         var user = new AccountsUser { Id = 42 };
@@ -46,7 +69,10 @@ internal static class BehaviorChecks
             == "ValidationError", "Error envelope");
         var topUp = WalletService.ToTopUpResponseDto(new WalletTopUpRequest
         {
-            Amount = 12.5m, Method = "raast", CreatedAt = DateTime.UtcNow, ProofImage = "private.png",
+            Amount = 12.5m,
+            Method = "raast",
+            CreatedAt = DateTime.UtcNow,
+            ProofImage = "private.png",
         });
         var response = JsonSerializer.SerializeToElement(topUp, json);
         check(response.GetProperty("amount").GetString() == "12.50" && !response.TryGetProperty("proof_image", out _),

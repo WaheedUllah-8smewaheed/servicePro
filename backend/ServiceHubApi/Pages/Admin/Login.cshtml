@@ -1,0 +1,20 @@
+﻿@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Staff sign-in";
+    ViewData["Login"] = true;
+}
+<section class="panel login">
+    <div class="brand"><span class="mark">K</span> Kasib</div>
+    <h1>Staff sign-in</h1>
+    <p>Use your existing administrator or staff account.</p>
+    <form method="post">
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="All" role="alert"></div>
+        <label for="Identifier">Phone number or email</label>
+        <input asp-for="Identifier" autocomplete="username" maxlength="254" required autofocus />
+        <label for="Password">Password</label>
+        <input type="password" name="Password" id="Password" autocomplete="current-password" maxlength="1024" required />
+        <button class="primary">Sign in</button>
+    </form>
+</section>

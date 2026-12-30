@@ -1,0 +1,50 @@
+﻿@page "/admin/job/{id:long}"
+@model JobModel
+@{
+    var job = Model.Job;
+    ViewData["Title"] = $"Job #{job.Id}";
+    ViewData["Nav"] = "Jobs";
+}
+<div class="row"><a href="/admin/records/jobs">← Jobs</a><span class="badge @job.Status">@job.Status.Replace('_', ' ')</span></div>
+<section class="panel">
+    <h2>@job.Title</h2><p>@job.Description</p>
+    <dl>
+        <dt>Customer</dt><dd><a href="/admin/account/@job.CustomerId">@job.Customer.Name</a></dd>
+        <dt>Location</dt><dd>@job.Area.Name, @job.Area.City</dd>
+        <dt>Service</dt><dd>@job.Category.Name</dd>
+        <dt>Posted (UTC)</dt><dd>@job.CreatedAt.ToString("u")</dd>
+        <dt>Budget (PKR)</dt><dd>@(job.BudgetMin?.ToString("N2") ?? "—") to @(job.BudgetMax?.ToString("N2") ?? "—")</dd>
+    </dl>
+</section>
+<h2>Offers (@job.OffersOffer.Count)</h2>
+<section class="panel table">
+    <table>
+        <thead><tr><th>Worker</th><th>Price</th><th>Arrival</th><th>Status</th></tr></thead>
+        <tbody>
+        @foreach (var offer in job.OffersOffer.OrderByDescending(o => o.Id))
+        {
+            <tr><td><a href="/admin/account/@offer.WorkerId">@offer.Worker.Name</a><span class="sub">@offer.Message</span></td>
+                <td>PKR @offer.Price.ToString("N2")</td><td>@offer.EtaText</td><td>@offer.Status</td></tr>
+        }
+        @if (job.OffersOffer.Count == 0) { <tr><td class="empty" colspan="4">No offers yet.</td></tr> }
+        </tbody>
+    </table>
+</section>
+<div class="grid">
+    <section class="panel">
+        <h2>Payments</h2>
+        @foreach (var payment in job.PaymentsPayment.OrderByDescending(p => p.CreatedAt))
+        {
+            <p><a href="/admin/review/payment/@payment.Id">@payment.ReferenceCode</a> · PKR @payment.Amount.ToString("N2") · @payment.Status</p>
+        }
+        @if (job.PaymentsPayment.Count == 0) { <p>No payment recorded.</p> }
+    </section>
+    <section class="panel">
+        <h2>Customer review</h2>
+        @if (job.ReviewsReview is { } review)
+        {
+            <strong>@review.Rating / 5</strong><p>@review.Comment</p>
+        }
+        else { <p>No review yet.</p> }
+    </section>
+</div>

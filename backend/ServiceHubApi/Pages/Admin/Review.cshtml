@@ -1,0 +1,56 @@
+﻿@page "/admin/review/{kind}/{id}"
+@model ReviewModel
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["Nav"] = Model.Section;
+    var action = Model.Kind switch { "payment" => "Approve and hold funds", "topup" => "Approve and credit wallet", _ => "Approve worker" };
+}
+<div class="row">
+    <a href="@Model.Queue">← @Model.Section</a>
+    <span class="badge @Model.State">@Model.State.Replace('_',' ')</span>
+</div>
+<div asp-validation-summary="All" role="alert"></div>
+<section class="panel">
+    <h2>Submission details</h2>
+    <dl>
+        @foreach (var field in Model.Details.Where(d => !string.IsNullOrWhiteSpace(d.Value)))
+        {
+            <dt>@field.Label</dt><dd>@field.Value</dd>
+        }
+    </dl>
+</section>
+<div class="grid">
+    @foreach (var document in Model.Documents)
+    {
+        var link = $"{Request.Path}?handler=Image&field={document.Field}";
+        <figure class="panel">
+            @if (document.Present)
+            {
+                <a href="@link" target="_blank" rel="noopener"><img src="@link" alt="@document.Label" /></a>
+                <figcaption><a href="@link" target="_blank" rel="noopener">@document.Label ↗</a></figcaption>
+            }
+            else
+            {
+                <div class="missing">File unavailable</div><figcaption>@document.Label</figcaption>
+            }
+        </figure>
+    }
+</div>
+@if (Model.CanDecide)
+{
+    <form method="post" class="panel">
+        <h2>Review decision</h2>
+        <p>@(Model.Kind == "worker" ? "Match both CNIC images to the submitted number and check the business photo." : "Check the amount and transaction ID against the receiving account before approving.")</p>
+        <input type="hidden" name="version" value="@Model.Version" />
+        <label for="reason">Reason for rejection</label>
+        <textarea name="reason" id="reason" rows="3" maxlength="1000" placeholder="Required when rejecting. Explain what needs to be corrected."></textarea>
+        <div class="filters">
+            @if (Model.State != "verified")
+            {
+                <button name="decision" value="approve" class="primary" disabled="@Model.Documents.Any(d => !d.Present)">@action</button>
+            }
+            <button name="decision" value="reject" class="danger">Reject</button>
+        </div>
+        @if(Model.Documents.Any(d => !d.Present)) { <p>Approval requires all files to be available for review.</p> }
+    </form>
+}

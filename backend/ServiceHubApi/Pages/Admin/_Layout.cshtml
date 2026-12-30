@@ -1,0 +1,46 @@
+﻿@{
+    var login = ViewData["Login"] is true;
+    var nav = new (string Label, string Path)[] {
+        ("Overview", "/admin/"), ("Worker verification", "/admin/workers/workerprofile/"),
+        ("Payments", "/admin/finance/payments"), ("Wallet top-ups", "/admin/finance/topups"),
+        ("Accounts", "/admin/records/accounts"), ("Jobs", "/admin/records/jobs"),
+        ("Offers", "/admin/records/offers"), ("Reviews", "/admin/records/reviews")
+    };
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · Kasib Admin</title>
+    <partial name="_Styles" />
+</head>
+<body class="@(login ? "auth" : "console")">
+@if (!login)
+{
+    <aside>
+        <a href="/admin/" class="brand"><span class="mark">K</span> Kasib <small>ADMIN</small></a>
+        <nav aria-label="Administration">
+        @foreach (var item in nav)
+        {
+            var current = (ViewData["Nav"] as string ?? ViewData["Title"] as string) == item.Label;
+            <a href="@item.Path" aria-current="@(current ? "page" : null)">@item.Label</a>
+        }
+        </nav>
+        <footer>
+            <strong>@User.Identity?.Name</strong>
+            <form method="post" asp-page="/Admin/Index" asp-page-handler="Logout"><button>Sign out</button></form>
+        </footer>
+    </aside>
+}
+<main>
+    @if (!login)
+    {
+        <header><small>OPERATIONS</small><h1>@ViewData["Title"]</h1></header>
+        @if (TempData["Notice"] is string notice) { <p class="notice" role="status">@notice</p> }
+        @if (TempData["Error"] is string error) { <p class="error" role="alert">@error</p> }
+    }
+    @RenderBody()
+</main>
+</body>
+</html>

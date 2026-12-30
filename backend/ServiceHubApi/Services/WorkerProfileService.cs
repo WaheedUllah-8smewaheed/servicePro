@@ -11,11 +11,26 @@ public sealed class WorkerProfileService(
     ServiceHubDbContext db,
     MediaStorageService media)
 {
+    public static string ReviewVersion(WorkersWorkerprofile profile) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                profile.Id,
+                profile.UserId,
+                profile.CnicNumber,
+                profile.CnicFront,
+                profile.CnicBack,
+                profile.BusinessPhoto,
+                profile.VerificationStatus,
+                profile.RejectionReason,
+            })));
+
     public async Task<WorkersWorkerprofile> ReviewVerificationAsync(
         long profileId,
         bool verify,
         string? reason,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        string? expectedVersion = null)
     {
         var cleanedReason = (reason ?? string.Empty).Trim();
         if (!verify && cleanedReason.Length == 0)
@@ -37,6 +52,9 @@ public sealed class WorkerProfileService(
             .AsNoTracking()
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw ApiException.NotFound("Worker profile not found.");
+
+        if (expectedVersion != null && expectedVersion != ReviewVersion(lockedProfile))
+            throw ApiException.BadRequest("The profile changed. Review the current documents before deciding again.");
 
         var profile = db.WorkersWorkerprofile.Local
             .SingleOrDefault(item => item.Id == profileId);

@@ -6,6 +6,25 @@
 | .NET 10 API | [backend](backend/README.md) | `out/api/` |
 | PostgreSQL | [database](database/README.md) | Timestamped dump, uploads and checksums |
 
+## Staff approvals
+
+Open the [admin dashboard](http://localhost:8000/admin/) or [worker verification queue](http://localhost:8000/admin/workers/workerprofile/) on the running .NET API. See [staff sign-in and review instructions](backend/README.md#staff-portal).
+
+## Local Edge debugging on Windows
+
+After setting the [local API configuration](backend/README.md#local-use), run the following from this directory in one terminal.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\backend\Start-LocalApi.ps1
+```
+
+Wait for the listening or reuse message. In a second terminal, run the following from this directory.
+
+```powershell
+Set-Location frontend
+flutter run -d edge --web-hostname=localhost --web-port=5173
+```
+
 ## Build from this directory
 
 ```powershell
