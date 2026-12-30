@@ -1,0 +1,6 @@
+backups/
+*.dump
+*.backup
+*.zip
+*.sha256
+pgpass.conf

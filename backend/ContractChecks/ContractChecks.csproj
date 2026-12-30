@@ -1,0 +1,13 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="contracts.json" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../ServiceHubApi/ServiceHubApi.csproj" />
+  </ItemGroup>
+</Project>
+

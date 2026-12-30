@@ -1,0 +1,4 @@
+﻿@ServiceHubApi_HostAddress = http://localhost:8000
+
+GET {{ServiceHubApi_HostAddress}}/api/v1/categories/
+Accept: application/json

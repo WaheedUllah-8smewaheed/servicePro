@@ -12,3 +12,13 @@ key.properties
 .idea/
 .vscode/
 *.log
+backend/out/
+backend/**/bin/
+backend/**/obj/
+backend/**/publish/
+backend/ServiceHubApi/media/
+backend/ServiceHubApi/appsettings.Development.json
+backend/ServiceHubApi/appsettings.Local.json
+frontend/android/.kotlin/
+frontend/.env
+database/backups/
