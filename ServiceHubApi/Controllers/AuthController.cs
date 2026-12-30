@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
@@ -17,6 +18,7 @@ namespace ServiceHubApi.Controllers;
 public sealed partial class AuthController(
     ServiceHubDbContext db,
     IConfiguration configuration,
+    IWebHostEnvironment environment,
     JwtTokenService tokenService,
     CurrentUserContext currentUser,
     IPasswordHasher<AccountsUser> passwordHasher) : ControllerBase
@@ -28,6 +30,15 @@ public sealed partial class AuthController(
         CancellationToken cancellationToken)
     {
         var email = request.Email.Trim().ToLowerInvariant();
+        var passwordErrors = DjangoPasswordPolicy.Validate(email, request.Password);
+        if (passwordErrors.Length > 0)
+        {
+            return BadRequest(ApiErrorContract.Create(
+                "ValidationError",
+                $"password: {passwordErrors[0]}",
+                new Dictionary<string, string[]> { ["password"] = passwordErrors }));
+        }
+
         if (await db.AccountsUser.AnyAsync(
                 user => user.Email != null && user.Email.ToLower() == email,
                 cancellationToken))
@@ -93,10 +104,10 @@ public sealed partial class AuthController(
         var user = await db.AccountsUser.SingleOrDefaultAsync(
             item => item.Email != null && item.Email.ToLower() == email,
             cancellationToken);
-        if (user is null
-            || !user.IsActive
-            || passwordHasher.VerifyHashedPassword(user, user.Password, request.Password)
-                == PasswordVerificationResult.Failed)
+        var verificationResult = user is null || !user.IsActive
+            ? PasswordVerificationResult.Failed
+            : passwordHasher.VerifyHashedPassword(user, user.Password, request.Password);
+        if (user is null || !user.IsActive || verificationResult == PasswordVerificationResult.Failed)
         {
             return BadRequest(ApiErrorContract.Create(
                 "ValidationError",
@@ -104,8 +115,12 @@ public sealed partial class AuthController(
                 new Dictionary<string, object?> { ["detail"] = "Email or password is incorrect." }));
         }
 
-        user.LastLogin = DateTime.UtcNow;
-        await db.SaveChangesAsync(cancellationToken);
+        if (verificationResult == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            user.Password = passwordHasher.HashPassword(user, request.Password);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
         var (access, refresh) = tokenService.CreateTokenPair(user);
         return Ok(new
         {
@@ -134,9 +149,9 @@ public sealed partial class AuthController(
                 });
         }
 
-        var configuredCode = configuration["Otp:DevCode"];
+        var configuredCode = environment.IsDevelopment() ? configuration["Otp:DevCode"] : null;
         var code = string.IsNullOrEmpty(configuredCode)
-            ? Random.Shared.Next(100000, 1_000_000).ToString(System.Globalization.CultureInfo.InvariantCulture)
+            ? RandomNumberGenerator.GetInt32(100000, 1_000_000).ToString(System.Globalization.CultureInfo.InvariantCulture)
             : configuredCode;
 
         await db.AccountsOtpcode
@@ -159,7 +174,7 @@ public sealed partial class AuthController(
             success = true,
             message = "OTP generated and sent successfully.",
             phone,
-            dev_otp = configuration.GetValue<bool>("Application:Debug") ? code : null,
+            dev_otp = environment.IsDevelopment() && configuration.GetValue<bool>("Application:Debug") ? code : null,
         });
     }
 
@@ -294,7 +309,7 @@ public sealed partial class AuthController(
 
         if (request.Name is not null)
         {
-            user.Name = request.Name;
+            user.Name = request.Name.Trim();
         }
 
         await EnsureWorkerRelatedEntitiesAsync(user, cancellationToken);

@@ -37,7 +37,11 @@ public sealed class WorkersController(
         var query = db.WorkersArea.Where(area => area.IsActive);
         if (!string.IsNullOrWhiteSpace(city))
         {
-            query = query.Where(area => EF.Functions.ILike(area.City, city.Trim()));
+            var exactCityPattern = city.Trim()
+                .Replace("!", "!!", StringComparison.Ordinal)
+                .Replace("%", "!%", StringComparison.Ordinal)
+                .Replace("_", "!_", StringComparison.Ordinal);
+            query = query.Where(area => EF.Functions.ILike(area.City, exactCityPattern, "!"));
         }
 
         var areas = await query

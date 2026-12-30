@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ServiceHubApi")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ac5f10dfb79182701b45e392431c75716b132102")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4ed3989d4aad9bf6606377ee8418bcbb59d92c20")]
 [assembly: System.Reflection.AssemblyProductAttribute("ServiceHubApi")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ServiceHubApi")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,5 +1,7 @@
 # Kasib - Home-Services Marketplace Backend (MVP)
 
+The [.NET 10 migration report](docs/dotnet-migration-report.md) tracks offline checks, the [API and schema inventory](docs/contract-inventory.md), and remaining cutover requirements. The Django instructions below still apply until validation is complete.
+
 Backend REST API for **Kasib**, a home-services marketplace tailored for Pakistan (e.g. Islamabad & Rawalpindi). Customers post jobs (e.g., *"fix water tap"* or *"AC gas refilling"*), verified service workers (plumbers, electricians, AC technicians) send price bids, and customers accept an offer (inDrive-style bidding model).
 
 Built with **Python 3.11+**, **Django 5**, **Django REST Framework**, and **PostgreSQL**.

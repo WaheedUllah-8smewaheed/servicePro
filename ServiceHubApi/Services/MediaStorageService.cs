@@ -13,10 +13,16 @@ public sealed class MediaStorageService(IConfiguration configuration, IWebHostEn
         ["image/webp"] = ".webp",
     };
 
-    private readonly string root = Path.GetFullPath(
-        Path.IsPathRooted(configuration["Media:Root"] ?? "media")
-            ? configuration["Media:Root"]!
-            : Path.Combine(environment.ContentRootPath, configuration["Media:Root"] ?? "media"));
+    internal string Root { get; } = Path.TrimEndingDirectorySeparator(Path.GetFullPath(
+        configuration["Media:Root"] ?? configuration["MEDIA_ROOT"] ?? "media",
+        environment.ContentRootPath));
+
+    internal bool IsOutsideRoot(string destination)
+    {
+        var relative = Path.GetRelativePath(Root, destination);
+        return Path.IsPathRooted(relative) || relative == ".."
+            || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+    }
 
     public async Task ValidateImageAsync(IFormFile file, CancellationToken cancellationToken = default)
     {
@@ -57,8 +63,8 @@ public sealed class MediaStorageService(IConfiguration configuration, IWebHostEn
         var fileName = $"{Guid.NewGuid():N}{extension}";
         var normalizedDirectory = relativeDirectory.Replace('\\', '/').Trim('/');
         var relativePath = $"{normalizedDirectory}/{fileName}";
-        var destination = Path.GetFullPath(Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar)));
-        if (!destination.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        var destination = Path.GetFullPath(Path.Combine(Root, relativePath.Replace('/', Path.DirectorySeparatorChar)));
+        if (IsOutsideRoot(destination))
         {
             throw new InvalidOperationException("The configured media path is invalid.");
         }
@@ -69,6 +75,36 @@ public sealed class MediaStorageService(IConfiguration configuration, IWebHostEn
         await input.CopyToAsync(output, cancellationToken);
 
         return relativePath;
+    }
+
+    public void DeleteImage(string? relativePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath))
+        {
+            return;
+        }
+
+        var normalizedPath = relativePath.Replace('\\', '/').Trim('/');
+        var destination = Path.GetFullPath(
+            Path.Combine(Root, normalizedPath.Replace('/', Path.DirectorySeparatorChar)));
+        if (IsOutsideRoot(destination))
+        {
+            return;
+        }
+
+        try
+        {
+            File.Delete(destination);
+        }
+        catch (IOException)
+        {
+            // A failed database write must not replace its original error with
+            // a best-effort cleanup failure.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Cleanup is best effort; the original database error is preserved.
+        }
     }
 
     public string? GetUrl(string? relativePath, HttpRequest? request = null, bool absolute = false)

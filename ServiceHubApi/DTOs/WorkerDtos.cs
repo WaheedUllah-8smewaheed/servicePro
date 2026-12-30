@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using ServiceHubApi.Models.Entities;
 using ServiceHubApi.Services;
 
@@ -57,18 +58,24 @@ public sealed record WorkerOwnerResponseDto(
 
 public class WorkerProfileUpdateFieldsDto
 {
+    [FromForm(Name = "cnic_number")]
     [StringLength(20)]
     public string? CnicNumber { get; init; }
 
+    [FromForm(Name = "bio")]
     public string? Bio { get; init; }
 
+    [FromForm(Name = "experience_years")]
     [Range(0, int.MaxValue)]
     public int? ExperienceYears { get; init; }
 
+    [FromForm(Name = "category_ids")]
     public List<long>? CategoryIds { get; init; }
 
+    [FromForm(Name = "area_ids")]
     public List<long>? AreaIds { get; init; }
 
+    [FromForm(Name = "is_available")]
     public bool? IsAvailable { get; init; }
 }
 
@@ -76,12 +83,16 @@ public sealed class WorkerProfileJsonUpdateDto : WorkerProfileUpdateFieldsDto;
 
 public sealed class WorkerProfileFormUpdateDto : WorkerProfileUpdateFieldsDto
 {
+    [FromForm(Name = "profile_photo")]
     public IFormFile? ProfilePhoto { get; init; }
 
+    [FromForm(Name = "business_photo")]
     public IFormFile? BusinessPhoto { get; init; }
 
+    [FromForm(Name = "cnic_front")]
     public IFormFile? CnicFront { get; init; }
 
+    [FromForm(Name = "cnic_back")]
     public IFormFile? CnicBack { get; init; }
 }
 

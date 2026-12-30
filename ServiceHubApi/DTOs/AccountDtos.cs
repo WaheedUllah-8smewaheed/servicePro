@@ -9,8 +9,11 @@ public sealed class RequestOtpDto
     public string Phone { get; init; } = string.Empty;
 }
 
-public sealed class VerifyOtpDto
+public sealed class VerifyOtpDto : IValidatableObject
 {
+    private string? name;
+    private bool nameWasProvided;
+
     [Required]
     [StringLength(20)]
     public string Phone { get; init; } = string.Empty;
@@ -20,39 +23,75 @@ public sealed class VerifyOtpDto
     public string Code { get; init; } = string.Empty;
 
     [StringLength(150)]
-    public string? Name { get; init; }
+    public string? Name
+    {
+        get => name;
+        init
+        {
+            name = value?.Trim();
+            nameWasProvided = true;
+        }
+    }
 
+    [Required]
     [RegularExpression("^(customer|worker)$")]
     public string Role { get; init; } = "customer";
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (nameWasProvided && name is null)
+        {
+            yield return new ValidationResult("This field may not be null.", [nameof(Name)]);
+        }
+    }
 }
 
 public sealed class EmailSignUpDto
 {
+    private string email = string.Empty;
+    private string name = string.Empty;
+
     [Required]
     [EmailAddress]
     [StringLength(254)]
-    public string Email { get; init; } = string.Empty;
+    public string Email
+    {
+        get => email;
+        init => email = value?.Trim().ToLowerInvariant() ?? string.Empty;
+    }
 
     [Required]
     [StringLength(150)]
-    public string Name { get; init; } = string.Empty;
+    public string Name
+    {
+        get => name;
+        init => name = value?.Trim() ?? string.Empty;
+    }
 
-    [Required]
-    [StringLength(128, MinimumLength = 8)]
+    [Required(AllowEmptyStrings = true)]
+    [MinLength(1, ErrorMessage = "This field may not be blank.")]
     public string Password { get; init; } = string.Empty;
 
+    [Required]
     [RegularExpression("^(customer|worker)$")]
     public string Role { get; init; } = "customer";
 }
 
 public sealed class EmailLoginDto
 {
+    private string email = string.Empty;
+
     [Required]
     [EmailAddress]
     [StringLength(254)]
-    public string Email { get; init; } = string.Empty;
+    public string Email
+    {
+        get => email;
+        init => email = value?.Trim().ToLowerInvariant() ?? string.Empty;
+    }
 
-    [Required]
+    [Required(AllowEmptyStrings = true)]
+    [MinLength(1, ErrorMessage = "This field may not be blank.")]
     public string Password { get; init; } = string.Empty;
 }
 
@@ -62,13 +101,51 @@ public sealed class RefreshTokenDto
     public string Refresh { get; init; } = string.Empty;
 }
 
-public sealed class UserUpdateDto
+public sealed class UserUpdateDto : IValidatableObject
 {
+    private string? name;
+    private string? role;
+    private bool nameWasProvided;
+    private bool roleWasProvided;
+
     [StringLength(150)]
-    public string? Name { get; init; }
+    public string? Name
+    {
+        get => name;
+        init
+        {
+            name = value?.Trim();
+            nameWasProvided = true;
+        }
+    }
 
     [RegularExpression("^(customer|worker)$")]
-    public string? Role { get; init; }
+    public string? Role
+    {
+        get => role;
+        init
+        {
+            role = value;
+            roleWasProvided = true;
+        }
+    }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (nameWasProvided && name is null)
+        {
+            yield return new ValidationResult("This field may not be null.", [nameof(Name)]);
+        }
+        else if (nameWasProvided && name is { Length: 0 })
+        {
+            yield return new ValidationResult("This field may not be blank.", [nameof(Name)]);
+        }
+
+        if (roleWasProvided && role is null)
+        {
+            yield return new ValidationResult("This field may not be null.", [nameof(Role)]);
+        }
+    }
 }
 
 public sealed record UserResponseDto(

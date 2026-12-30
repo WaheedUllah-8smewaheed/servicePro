@@ -26,6 +26,7 @@ public sealed class DjangoPasswordHasher : IPasswordHasher<AccountsUser>
             DjangoIterations,
             HashAlgorithmName.SHA256,
             HashLength);
+        // Django compares the entire encoded string, including Base64 padding.
         return $"{DjangoAlgorithm}${DjangoIterations}${salt}${Convert.ToBase64String(hash)}";
     }
 
@@ -34,6 +35,11 @@ public sealed class DjangoPasswordHasher : IPasswordHasher<AccountsUser>
         string hashedPassword,
         string providedPassword)
     {
+        if (hashedPassword is null)
+        {
+            return PasswordVerificationResult.Failed;
+        }
+
         if (!hashedPassword.StartsWith($"{DjangoAlgorithm}$", StringComparison.Ordinal))
         {
             return identityHasher.VerifyHashedPassword(user, hashedPassword, providedPassword);
@@ -42,7 +48,10 @@ public sealed class DjangoPasswordHasher : IPasswordHasher<AccountsUser>
         var parts = hashedPassword.Split('$');
         if (parts.Length != 4
             || !int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var iterations)
-            || iterations is < 1 or > MaximumIterations)
+            || iterations is < 1 or > MaximumIterations
+            || string.IsNullOrEmpty(parts[2])
+            || Encoding.UTF8.GetByteCount(parts[2]) > 128
+            || parts[3].Length is < 43 or > 44)
         {
             return PasswordVerificationResult.Failed;
         }
@@ -50,7 +59,11 @@ public sealed class DjangoPasswordHasher : IPasswordHasher<AccountsUser>
         try
         {
             var expected = Convert.FromBase64String(AddBase64Padding(parts[3]));
-            if (expected.Length == 0)
+            if (expected.Length != HashLength
+                || !string.Equals(
+                    Convert.ToBase64String(expected).TrimEnd('='),
+                    parts[3].TrimEnd('='),
+                    StringComparison.Ordinal))
             {
                 return PasswordVerificationResult.Failed;
             }
@@ -62,11 +75,17 @@ public sealed class DjangoPasswordHasher : IPasswordHasher<AccountsUser>
                 HashAlgorithmName.SHA256,
                 expected.Length);
 
-            return CryptographicOperations.FixedTimeEquals(actual, expected)
+            if (!CryptographicOperations.FixedTimeEquals(actual, expected))
+            {
+                return PasswordVerificationResult.Failed;
+            }
+
+            return iterations < DjangoIterations
                 ? PasswordVerificationResult.SuccessRehashNeeded
-                : PasswordVerificationResult.Failed;
+                : PasswordVerificationResult.Success;
         }
-        catch (FormatException)
+        catch (Exception exception) when (
+            exception is FormatException or ArgumentException or CryptographicException)
         {
             return PasswordVerificationResult.Failed;
         }

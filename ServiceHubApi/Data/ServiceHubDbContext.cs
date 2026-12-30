@@ -34,6 +34,8 @@ public partial class ServiceHubDbContext : DbContext
 
     public virtual DbSet<WalletWallet> WalletWallet { get; set; }
 
+    public virtual DbSet<WalletTopUpRequest> WalletTopUpRequests { get; set; }
+
     public virtual DbSet<WorkersArea> WorkersArea { get; set; }
 
     public virtual DbSet<WorkersCategory> WorkersCategory { get; set; }
@@ -50,7 +52,8 @@ public partial class ServiceHubDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("accounts_otpcode_pkey");
 
-            entity.ToTable("accounts_otpcode");
+            entity.ToTable("accounts_otpcode", table =>
+                table.HasCheckConstraint("accounts_otpcode_attempts_check", "\"attempts\" >= 0"));
 
             entity.HasIndex(e => e.Phone, "accounts_otpcode_phone_43bd158b");
 
@@ -156,21 +159,22 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasOne(d => d.AcceptedOffer).WithMany(p => p.JobsJob)
                 .HasForeignKey(d => d.AcceptedOfferId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("jobs_job_accepted_offer_id_801246d4_fk_offers_offer_id");
 
             entity.HasOne(d => d.Area).WithMany(p => p.JobsJob)
                 .HasForeignKey(d => d.AreaId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.NoAction)
                 .HasConstraintName("jobs_job_area_id_56425ade_fk_workers_area_id");
 
             entity.HasOne(d => d.Category).WithMany(p => p.JobsJob)
                 .HasForeignKey(d => d.CategoryId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.NoAction)
                 .HasConstraintName("jobs_job_category_id_fd8331ed_fk_workers_category_id");
 
             entity.HasOne(d => d.Customer).WithMany(p => p.JobsJob)
                 .HasForeignKey(d => d.CustomerId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("jobs_job_customer_id_9e3fb186_fk_accounts_user_id");
         });
 
@@ -191,7 +195,7 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasOne(d => d.Job).WithMany(p => p.JobsJobimage)
                 .HasForeignKey(d => d.JobId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("jobs_jobimage_job_id_dc79519f_fk_jobs_job_id");
         });
 
@@ -230,12 +234,12 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasOne(d => d.Job).WithMany(p => p.OffersOffer)
                 .HasForeignKey(d => d.JobId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("offers_offer_job_id_cdbca2cd_fk_jobs_job_id");
 
             entity.HasOne(d => d.Worker).WithMany(p => p.OffersOffer)
                 .HasForeignKey(d => d.WorkerId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("offers_offer_worker_id_9e87e55d_fk_accounts_user_id");
         });
 
@@ -319,22 +323,22 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasOne(d => d.Customer).WithMany(p => p.PaymentsPaymentCustomer)
                 .HasForeignKey(d => d.CustomerId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("payments_payment_customer_id_8b4d6141_fk_accounts_user_id");
 
             entity.HasOne(d => d.Job).WithMany(p => p.PaymentsPayment)
                 .HasForeignKey(d => d.JobId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("payments_payment_job_id_08318cb9_fk_jobs_job_id");
 
             entity.HasOne(d => d.Offer).WithMany(p => p.PaymentsPayment)
                 .HasForeignKey(d => d.OfferId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("payments_payment_offer_id_4ab609dd_fk_offers_offer_id");
 
             entity.HasOne(d => d.Worker).WithMany(p => p.PaymentsPaymentWorker)
                 .HasForeignKey(d => d.WorkerId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("payments_payment_worker_id_ea95d5f8_fk_accounts_user_id");
         });
 
@@ -364,7 +368,7 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasOne(d => d.Payment).WithMany(p => p.PaymentsPaymentevent)
                 .HasForeignKey(d => d.PaymentId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("payments_paymenteven_payment_id_1fde19d5_fk_payments_");
         });
 
@@ -403,7 +407,8 @@ public partial class ServiceHubDbContext : DbContext
         {
             entity.HasKey(e => e.Id).HasName("reviews_review_pkey");
 
-            entity.ToTable("reviews_review");
+            entity.ToTable("reviews_review", table =>
+                table.HasCheckConstraint("reviews_review_rating_check", "\"rating\" >= 0"));
 
             entity.HasIndex(e => e.JobId, "reviews_review_job_id_key").IsUnique();
 
@@ -421,17 +426,17 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasOne(d => d.Job).WithOne(p => p.ReviewsReview)
                 .HasForeignKey<ReviewsReview>(d => d.JobId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("reviews_review_job_id_72401127_fk_jobs_job_id");
 
             entity.HasOne(d => d.Reviewer).WithMany(p => p.ReviewsReviewReviewer)
                 .HasForeignKey(d => d.ReviewerId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("reviews_review_reviewer_id_29fc8a19_fk_accounts_user_id");
 
             entity.HasOne(d => d.Worker).WithMany(p => p.ReviewsReviewWorker)
                 .HasForeignKey(d => d.WorkerId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("reviews_review_worker_id_4b7a6bb2_fk_accounts_user_id");
         });
 
@@ -468,7 +473,7 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasOne(d => d.Wallet).WithMany(p => p.WalletTransaction)
                 .HasForeignKey(d => d.WalletId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("wallet_transaction_wallet_id_a0ff1b17_fk_wallet_wallet_id");
         });
 
@@ -488,7 +493,7 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasOne(d => d.Worker).WithOne(p => p.WalletWallet)
                 .HasForeignKey<WalletWallet>(d => d.WorkerId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("wallet_wallet_worker_id_cd8498d4_fk_accounts_user_id");
         });
 
@@ -554,7 +559,12 @@ public partial class ServiceHubDbContext : DbContext
          .HasColumnName("business_photo");
             entity.HasKey(e => e.Id).HasName("workers_workerprofile_pkey");
 
-            entity.ToTable("workers_workerprofile");
+            entity.ToTable("workers_workerprofile", table =>
+            {
+                table.HasCheckConstraint("workers_workerprofile_experience_years_check", "\"experience_years\" >= 0");
+                table.HasCheckConstraint("workers_workerprofile_rating_count_check", "\"rating_count\" >= 0");
+                table.HasCheckConstraint("workers_workerprofile_jobs_completed_check", "\"jobs_completed\" >= 0");
+            });
 
             entity.HasIndex(e => e.IsAvailable, "workers_workerprofile_is_available_4f786e50");
 
@@ -603,7 +613,7 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasOne(d => d.User).WithOne(p => p.WorkersWorkerprofile)
                 .HasForeignKey<WorkersWorkerprofile>(d => d.UserId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("workers_workerprofile_user_id_9d3f13b8_fk_accounts_user_id");
         });
 
@@ -625,12 +635,12 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasOne(d => d.Area).WithMany(p => p.WorkersWorkerprofileAreas)
                 .HasForeignKey(d => d.AreaId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("workers_workerprofile_areas_area_id_7e1a3eaf_fk_workers_area_id");
 
             entity.HasOne(d => d.Workerprofile).WithMany(p => p.WorkersWorkerprofileAreas)
                 .HasForeignKey(d => d.WorkerprofileId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("workers_workerprofil_workerprofile_id_754bc10d_fk_workers_w");
         });
 
@@ -652,15 +662,16 @@ public partial class ServiceHubDbContext : DbContext
 
             entity.HasOne(d => d.Category).WithMany(p => p.WorkersWorkerprofileCategories)
                 .HasForeignKey(d => d.CategoryId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("workers_workerprofil_category_id_e4b6dbee_fk_workers_c");
 
             entity.HasOne(d => d.Workerprofile).WithMany(p => p.WorkersWorkerprofileCategories)
                 .HasForeignKey(d => d.WorkerprofileId)
-                .OnDelete(DeleteBehavior.ClientSetNull)
+                .OnDelete(DeleteBehavior.ClientCascade)
                 .HasConstraintName("workers_workerprofil_workerprofile_id_5a77f619_fk_workers_w");
         });
 
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ServiceHubDbContext).Assembly);
         OnModelCreatingPartial(modelBuilder);
     }
 

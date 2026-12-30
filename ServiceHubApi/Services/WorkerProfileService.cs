@@ -11,6 +11,83 @@ public sealed class WorkerProfileService(
     ServiceHubDbContext db,
     MediaStorageService media)
 {
+    public async Task<WorkersWorkerprofile> ReviewVerificationAsync(
+        long profileId,
+        bool verify,
+        string? reason,
+        CancellationToken cancellationToken = default)
+    {
+        var cleanedReason = (reason ?? string.Empty).Trim();
+        if (!verify && cleanedReason.Length == 0)
+        {
+            throw ApiException.BadRequest("A reason is required when rejecting a worker profile.");
+        }
+
+        if (cleanedReason.Length > 1000)
+        {
+            throw ApiException.BadRequest(
+                "reason: Ensure this field has no more than 1000 characters.",
+                new Dictionary<string, string[]> { ["reason"] = ["Ensure this field has no more than 1000 characters."] });
+        }
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var lockedProfile = await db.WorkersWorkerprofile
+            .FromSqlInterpolated(
+                $"SELECT * FROM workers_workerprofile WHERE id = {profileId} FOR UPDATE")
+            .AsNoTracking()
+            .SingleOrDefaultAsync(cancellationToken)
+            ?? throw ApiException.NotFound("Worker profile not found.");
+
+        var profile = db.WorkersWorkerprofile.Local
+            .SingleOrDefault(item => item.Id == profileId);
+        if (profile is null)
+        {
+            db.WorkersWorkerprofile.Attach(lockedProfile);
+            profile = lockedProfile;
+        }
+        else if (db.Entry(profile).State == EntityState.Unchanged)
+        {
+            db.Entry(profile).CurrentValues.SetValues(lockedProfile);
+        }
+
+        if (verify)
+        {
+            if (!Regex.IsMatch(profile.CnicNumber, @"^\d{5}-\d{7}-\d$", RegexOptions.CultureInvariant)
+                || string.IsNullOrWhiteSpace(profile.CnicFront)
+                || string.IsNullOrWhiteSpace(profile.CnicBack)
+                || string.IsNullOrWhiteSpace(profile.BusinessPhoto))
+            {
+                throw ApiException.BadRequest(
+                    "Worker profile cannot be verified because required verification documents are missing.");
+            }
+
+            var changed = profile.VerificationStatus != "verified"
+                || profile.RejectionReason.Length > 0
+                || profile.Tier == "new";
+            profile.VerificationStatus = "verified";
+            if (profile.Tier == "new")
+            {
+                profile.Tier = "verified";
+            }
+
+            profile.RejectionReason = string.Empty;
+            if (changed)
+            {
+                await db.SaveChangesAsync(cancellationToken);
+            }
+        }
+        else if (profile.VerificationStatus != "rejected"
+            || profile.RejectionReason != cleanedReason)
+        {
+            profile.VerificationStatus = "rejected";
+            profile.RejectionReason = cleanedReason;
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return profile;
+    }
+
     public async Task<WorkersWorkerprofile> GetOrCreateAsync(
         long userId,
         CancellationToken cancellationToken = default)
@@ -44,7 +121,6 @@ public sealed class WorkerProfileService(
             : NormalizeCnic(fields.CnicNumber);
         var verificationChanged =
             (fields.CnicNumber is not null && cnicNumber != profile.CnicNumber)
-            || profilePhoto is not null
             || businessPhoto is not null
             || cnicFront is not null
             || cnicBack is not null;

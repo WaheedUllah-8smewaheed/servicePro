@@ -3,10 +3,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using Microsoft.OpenApi.Writers;
 using ServiceHubApi.Auth;
 using ServiceHubApi.Controllers;
 using ServiceHubApi.Data;
@@ -14,7 +12,6 @@ using ServiceHubApi.Middleware;
 using ServiceHubApi.Models.Entities;
 using ServiceHubApi.Services;
 using ServiceHubApi.Swagger;
-using Swashbuckle.AspNetCore.Swagger;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +22,27 @@ if (string.IsNullOrWhiteSpace(connectionString))
         "Configure the PostgreSQL connection using ConnectionStrings__ServiceHub.");
 }
 
+builder.Services.AddDbContext<ServiceHubDbContext>(options =>
+    options.UseNpgsql(connectionString));
+builder.Services.AddSingleton<MediaStorageService>();
+builder.Services.AddScoped<WalletService>();
+builder.Services.AddScoped<Microsoft.AspNetCore.Identity.IPasswordHasher<AccountsUser>, DjangoPasswordHasher>();
+
+if (args is ["seed_data"])
+{
+    if (!builder.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException("Demo seeding requires the Development environment.");
+    }
+
+    builder.Services.AddScoped<DemoDataSeeder>();
+    await using var host = builder.Build();
+    await using var scope = host.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<DemoDataSeeder>().RunAsync();
+    Console.WriteLine("Demo data committed.");
+    return;
+}
+
 var signingKey = builder.Configuration["Jwt:SigningKey"];
 if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingKey) < 32)
 {
@@ -32,8 +50,6 @@ if (string.IsNullOrWhiteSpace(signingKey) || Encoding.UTF8.GetByteCount(signingK
         "Configure Jwt:SigningKey with at least 32 UTF-8 bytes using user-secrets or an environment variable.");
 }
 
-builder.Services.AddDbContext<ServiceHubDbContext>(options =>
-    options.UseNpgsql(connectionString));
 builder.Services
     .AddControllers()
     .AddJsonOptions(options =>
@@ -134,8 +150,10 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<CurrentUserContext>();
 builder.Services.AddScoped<WorkerProfileService>();
-builder.Services.AddScoped<Microsoft.AspNetCore.Identity.IPasswordHasher<AccountsUser>, DjangoPasswordHasher>();
-builder.Services.AddSingleton<MediaStorageService>();
+builder.Services.AddScoped<JobLifecycleService>();
+builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<OffersService>();
+builder.Services.AddScoped<ReviewsService>();
 builder.Services.AddSwaggerGen(options =>
 {
     options.ResolveConflictingActions(apiDescriptions =>
@@ -145,6 +163,7 @@ builder.Services.AddSwaggerGen(options =>
                 StringComparison.Ordinal) == true)
         ?? apiDescriptions.First());
     options.OperationFilter<WorkerProfileUpdateOperationFilter>();
+    options.OperationFilter<BearerOperationFilter>();
     options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "Kasib API",
@@ -159,28 +178,9 @@ builder.Services.AddSwaggerGen(options =>
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
     });
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer",
-                },
-            },
-            Array.Empty<string>()
-        },
-    });
 });
 
 var app = builder.Build();
-var mediaRoot = builder.Configuration["Media:Root"] ?? "media";
-var mediaPath = Path.GetFullPath(Path.IsPathRooted(mediaRoot)
-    ? mediaRoot
-    : Path.Combine(app.Environment.ContentRootPath, mediaRoot));
-Directory.CreateDirectory(mediaPath);
 
 app.UseMiddleware<ApiExceptionMiddleware>();
 app.UseCors();
@@ -196,23 +196,14 @@ app.UseStatusCodePages(async statusContext =>
                 new Dictionary<string, object?> { ["detail"] = "Not found." }));
     }
 });
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(mediaPath),
-    RequestPath = "/media",
-});
+app.UseDevelopmentMedia();
 app.UseSwagger(options => options.RouteTemplate = "api/schema/{documentName}.json");
 app.UseSwaggerUI(options =>
 {
     options.SwaggerEndpoint("/api/schema/v1.json", "Kasib API v1");
     options.RoutePrefix = "api/docs";
 });
-app.MapGet("/api/schema/", (ISwaggerProvider provider) =>
-{
-    using var writer = new StringWriter();
-    provider.GetSwagger("v1").SerializeAsV3(new OpenApiJsonWriter(writer));
-    return Results.Content(writer.ToString(), "application/vnd.oai.openapi+json");
-}).AllowAnonymous();
+app.MapApiDocumentation();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
